@@ -121,6 +121,8 @@ export const previewRepositories: Repository[] = [
 
 export function getProgress(todo: Todo) {
   const total = todo.checklist.length
+  if (todo.isCompleted) return { total, completed: total, percent: 100 }
+
   const completed = todo.checklist.filter((item) => item.completed).length
   return { total, completed, percent: total === 0 ? 0 : Math.round((completed / total) * 100) }
 }

@@ -1,3 +1,5 @@
+import { useTodos } from '../features/todos/todoContext'
+
 type ButtonShape = 'round' | 'heart' | 'flower' | 'star'
 
 type SewingButtonCheckboxProps = {
@@ -43,25 +45,29 @@ function ButtonOutline({ shape }: { shape: ButtonShape }) {
 }
 
 export function SewingButtonCheckbox({ checked, id, itemIndex, label, onChange, size = 'regular', todoId }: SewingButtonCheckboxProps) {
+  const { todos } = useTodos()
+  const isTodoCompleted = todos.some((todo) => todo.id === todoId && todo.isCompleted)
+  const displayedChecked = isTodoCompleted || checked
   const todoIdSeed = [...todoId].reduce((sum, character) => sum + character.charCodeAt(0), 0)
   const shape = shapeOrder[(todoIdSeed + itemIndex) % shapeOrder.length]
 
   return (
-    <span className={`relative inline-block shrink-0 rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${size === 'small' ? 'size-10' : 'size-12'}`}>
+    <span className={`relative inline-block shrink-0 rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${size === 'small' ? 'size-10' : 'size-12'} ${isTodoCompleted ? '[&+label]:text-muted [&+label]:line-through' : ''}`}>
       <input
         aria-label={label}
-        checked={checked}
-        className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
+        checked={displayedChecked}
+        className="absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-default"
+        disabled={isTodoCompleted}
         id={id}
         onChange={onChange}
         type="checkbox"
       />
-      <span className={`absolute inset-0 transition-opacity duration-200 ${checked ? 'opacity-0' : 'opacity-100'}`}>
+      <span className={`absolute inset-0 transition-opacity duration-200 ${displayedChecked ? 'opacity-0' : 'opacity-100'}`}>
         <ButtonOutline shape={shape} />
       </span>
       <span
         aria-hidden="true"
-        className={`absolute inset-0 bg-no-repeat transition-all duration-200 motion-reduce:transition-none ${checked ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
+        className={`absolute inset-0 bg-no-repeat transition-all duration-200 motion-reduce:transition-none ${displayedChecked ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
         style={{
           backgroundImage: `url(${import.meta.env.BASE_URL}icons/sewing-buttons-atlas.png)`,
           backgroundPosition: spritePositions[shape],
