@@ -175,10 +175,10 @@ npm run build
 
 ```env
 VITE_SUPABASE_URL=your-supabase-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
-`VITE_` 접두사가 붙은 값은 브라우저 번들에 포함됩니다. 여기에는 공개 클라이언트용 Supabase anon key만 사용하고, service role key, 비밀번호, 개인 토큰, Gemini API 키는 저장하지 않습니다. 실제 환경변수 파일은 Git에 포함되지 않습니다.
+`VITE_` 접두사가 붙은 값은 브라우저 번들에 포함됩니다. 여기에는 공개 클라이언트용 Supabase publishable key만 사용하고, secret key, service role key, 비밀번호, 개인 토큰, Gemini API 키는 저장하지 않습니다. 기존 프로젝트의 anon key도 클라이언트 모듈에서 호환합니다. 실제 환경변수 파일은 Git에 포함되지 않습니다.
 
 ## GitHub 로그인 설정
 
