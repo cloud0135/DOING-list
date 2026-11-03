@@ -171,14 +171,14 @@ npm run build
 
 ## 환경변수
 
-Supabase 연동 단계에서 프로젝트 최상위에 `.env.local` 파일을 만들고 아래 정보를 입력합니다.
+프로젝트 최상위의 `.env.example`을 복사해 개발 환경은 `.env.development.local`, 운영 빌드는 `.env.production.local`로 관리합니다. Vite는 실행 모드에 맞는 파일을 자동으로 불러옵니다.
 
 ```env
 VITE_SUPABASE_URL=your-supabase-url
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-환경변수 파일에는 비밀번호, 개인 토큰, Gemini API 키를 저장하거나 GitHub에 업로드하지 않습니다.
+`VITE_` 접두사가 붙은 값은 브라우저 번들에 포함됩니다. 여기에는 공개 클라이언트용 Supabase anon key만 사용하고, service role key, 비밀번호, 개인 토큰, Gemini API 키는 저장하지 않습니다. 실제 환경변수 파일은 Git에 포함되지 않습니다.
 
 ## GitHub 로그인 설정
 
