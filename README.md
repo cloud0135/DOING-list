@@ -132,12 +132,24 @@ todos
 ├─ is_completed
 ├─ deadline
 ├─ created_at
+├─ updated_at
 ├─ github_repository_id
 ├─ github_repository_name
-└─ github_repository_url
+├─ github_repository_owner
+├─ github_repository_url
+└─ github_default_branch
+
+todo_checklist_items
+├─ id
+├─ todo_id
+├─ title
+├─ is_completed
+├─ position
+├─ created_at
+└─ updated_at
 ```
 
-`github_repository_id`는 비어 있을 수 있습니다. 따라서 모든 Todo가 레포를 가져야 하는 것은 아닙니다.
+`github_repository_id`는 비어 있을 수 있습니다. 따라서 모든 Todo가 레포를 가져야 하는 것은 아닙니다. 체크리스트 항목은 Todo 삭제 시 함께 삭제되며, 로그인 사용자는 RLS 정책에 따라 자신의 데이터에만 접근할 수 있습니다.
 
 ## 처음 시작하기
 
