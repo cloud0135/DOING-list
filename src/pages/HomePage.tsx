@@ -147,8 +147,9 @@ export function HomePage() {
                             checked={todo.isCompleted}
                             id={`todo-complete-${todo.id}`}
                             itemIndex={0}
-                            label={`${todo.title} 완료`}
+                            label={`${todo.title} ${todo.isCompleted ? '완료 취소' : '완료'}`}
                             onChange={() => { void toggleTodoCompleted(todo.id).catch(() => undefined) }}
+                            isTodoToggle
                             size="small"
                             todoId={todo.id}
                           />
@@ -179,12 +180,6 @@ export function HomePage() {
                       </div>
 
                       <div className="mt-4 flex items-end justify-between gap-4">
-                        <Link
-                          className="relative z-20 inline-flex min-w-0 max-w-[70%] rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
-                          to={`/repositories/${todo.id}`}
-                        >
-                          <span className="truncate">{todo.repository?.name ?? '레포 연결 전'}</span>
-                        </Link>
                         <button
                           aria-controls={isExpanded ? `todo-checklist-${todo.id}` : undefined}
                           aria-expanded={isExpanded}
@@ -195,6 +190,12 @@ export function HomePage() {
                         >
                           <span aria-hidden="true" className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>⌄</span>
                         </button>
+                        <Link
+                          className="relative z-20 inline-flex min-w-0 max-w-[70%] rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                          to={`/repositories/${todo.id}`}
+                        >
+                          <span className="truncate">{todo.repository?.name ?? '레포 연결 전'}</span>
+                        </Link>
                       </div>
                     </div>
                   </div>

@@ -8,6 +8,7 @@ type SewingButtonCheckboxProps = {
   itemIndex: number
   label: string
   onChange: () => void
+  isTodoToggle?: boolean
   size?: 'small' | 'regular'
   todoId: string
 }
@@ -44,10 +45,11 @@ function ButtonOutline({ shape }: { shape: ButtonShape }) {
   )
 }
 
-export function SewingButtonCheckbox({ checked, id, itemIndex, label, onChange, size = 'regular', todoId }: SewingButtonCheckboxProps) {
+export function SewingButtonCheckbox({ checked, id, itemIndex, label, onChange, isTodoToggle = false, size = 'regular', todoId }: SewingButtonCheckboxProps) {
   const { todos } = useTodos()
   const isTodoCompleted = todos.some((todo) => todo.id === todoId && todo.isCompleted)
-  const displayedChecked = isTodoCompleted || checked
+  const displayedChecked = isTodoToggle ? checked : isTodoCompleted || checked
+  const isDisabled = isTodoCompleted && !isTodoToggle
   const todoIdSeed = [...todoId].reduce((sum, character) => sum + character.charCodeAt(0), 0)
   const shape = shapeOrder[(todoIdSeed + itemIndex) % shapeOrder.length]
 
@@ -57,7 +59,7 @@ export function SewingButtonCheckbox({ checked, id, itemIndex, label, onChange, 
         aria-label={label}
         checked={displayedChecked}
         className="absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-default"
-        disabled={isTodoCompleted}
+        disabled={isDisabled}
         id={id}
         onChange={onChange}
         type="checkbox"
