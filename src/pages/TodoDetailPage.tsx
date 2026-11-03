@@ -13,13 +13,17 @@ type EditDraft = TodoChanges & { todoId: string }
 export function TodoDetailPage() {
   const { todoId } = useParams()
   const navigate = useNavigate()
-  const { todos, updateTodo, deleteTodo, toggleTodoCompleted, toggleChecklistItem, setRepository } = useTodos()
+  const { todos, syncStatus, updateTodo, deleteTodo, toggleTodoCompleted, toggleChecklistItem, setRepository } = useTodos()
   const [draft, setDraft] = useState<EditDraft | null>(null)
   const [newItemTitle, setNewItemTitle] = useState('')
   const [editError, setEditError] = useState('')
   const [isRepositoryPickerOpen, setIsRepositoryPickerOpen] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const foundTodo = todos.find((item) => item.id === todoId)
 
+  if (!foundTodo && (syncStatus === 'loading' || syncStatus === 'migrating')) {
+    return <p className="py-16 text-center text-sm text-muted" role="status">Todo를 불러오고 있어요.</p>
+  }
   if (!foundTodo) return <NotFoundPage />
 
   const todo = foundTodo
@@ -47,7 +51,7 @@ export function TodoDetailPage() {
     setNewItemTitle('')
   }
 
-  function handleEditButton() {
+  async function handleEditButton() {
     if (!activeDraft) {
       setDraft({
         todoId: todo.id,
@@ -64,8 +68,9 @@ export function TodoDetailPage() {
       return
     }
 
+    setIsSaving(true)
     try {
-      updateTodo(todo.id, {
+      await updateTodo(todo.id, {
         title: activeDraft.title,
         dueDate: activeDraft.dueDate,
         checklist: newItemTitle.trim()
@@ -77,15 +82,32 @@ export function TodoDetailPage() {
       setEditError('')
     } catch {
       setEditError('Todo 수정을 저장하지 못했어요. 다시 시도해 주세요.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     const confirmed = window.confirm(`“${todo.title}” Todo를 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)
     if (!confirmed) return
 
-    deleteTodo(todo.id)
-    navigate('/')
+    setIsSaving(true)
+    setEditError('')
+    try {
+      await deleteTodo(todo.id)
+      navigate('/')
+    } catch {
+      setEditError('Todo를 삭제하지 못했어요. 다시 시도해 주세요.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  function runTodoAction(action: () => Promise<void>) {
+    setEditError('')
+    void action().catch(() => {
+      setEditError('변경 내용을 저장하지 못했어요. 다시 시도해 주세요.')
+    })
   }
 
   return (
@@ -93,7 +115,7 @@ export function TodoDetailPage() {
       <Link className="text-sm font-medium text-muted hover:text-ink" to="/">‹ Todo 목록</Link>
 
       <header className="mt-8">
-        <p className="text-sm font-medium text-muted">하위 체크리스트</p>
+        <p className="text-sm font-medium text-muted"></p>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
           {activeDraft ? (
             <label className="min-w-0 flex-1">
@@ -154,7 +176,7 @@ export function TodoDetailPage() {
                 label={`${item.title || `하위 항목 ${index + 1}`} 완료`}
                 onChange={() => activeDraft
                   ? updateDraftItem(item.id, { completed: !item.completed })
-                  : toggleChecklistItem(todo.id, item.id)}
+                  : runTodoAction(() => toggleChecklistItem(todo.id, item.id))}
                 todoId={todo.id}
               />
               {activeDraft ? (
@@ -241,10 +263,11 @@ export function TodoDetailPage() {
           )}
           <button
             className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
-            onClick={handleEditButton}
+            disabled={isSaving}
+            onClick={() => { void handleEditButton() }}
             type="button"
           >
-            {activeDraft ? '수정 완료' : '수정'}
+            {isSaving ? '저장 중…' : activeDraft ? '수정 완료' : '수정'}
           </button>
         </div>
       </div>
@@ -257,8 +280,10 @@ export function TodoDetailPage() {
                 className="rounded-lg border border-line px-3 py-2 text-left text-sm text-ink hover:border-accent hover:bg-accent-soft"
                 key={repository.id}
                 onClick={() => {
-                  setRepository(todo.id, repository)
-                  setIsRepositoryPickerOpen(false)
+                  runTodoAction(async () => {
+                    await setRepository(todo.id, repository)
+                    setIsRepositoryPickerOpen(false)
+                  })
                 }}
                 type="button"
               >
@@ -273,7 +298,8 @@ export function TodoDetailPage() {
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           <button
             className="rounded-lg px-3 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
-            onClick={handleDelete}
+            disabled={isSaving}
+            onClick={() => { void handleDelete() }}
             type="button"
           >
             Todo 삭제
@@ -281,7 +307,8 @@ export function TodoDetailPage() {
           <button
             aria-pressed={todo.isCompleted}
             className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${todo.isCompleted ? 'border border-line bg-white text-ink hover:bg-accent-soft' : 'bg-ink text-white hover:bg-accent'}`}
-            onClick={() => toggleTodoCompleted(todo.id)}
+            disabled={isSaving}
+            onClick={() => runTodoAction(() => toggleTodoCompleted(todo.id))}
             type="button"
           >
             {todo.isCompleted ? '완료 취소' : 'Todo 완료'}

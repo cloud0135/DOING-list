@@ -102,6 +102,23 @@ export type Database = {
         }
         Returns: string
       }
+      import_local_todo_with_checklist: {
+        Args: {
+          p_checklist: Json
+          p_created_at: string
+          p_deadline: string | null
+          p_github_default_branch: string | null
+          p_github_repository_id: number | null
+          p_github_repository_name: string | null
+          p_github_repository_owner: string | null
+          p_github_repository_url: string | null
+          p_id: string
+          p_is_completed: boolean
+          p_title: string
+          p_updated_at: string
+        }
+        Returns: boolean
+      }
       update_todo_with_checklist: {
         Args: {
           p_checklist: Json

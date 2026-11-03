@@ -1,20 +1,61 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'NanumSquareNeo';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-aLt.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NanumSquareNeo';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-bRg.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NanumSquareNeo';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-cBd.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NanumSquareNeo';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-dEb.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NanumSquareNeo';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-eHv.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
 @theme {
-  --color-canvas: #fffaf7;
-  --color-accent: #b84c77;
-  --color-ink: #4b332f;
-  --color-line: #d9bdb3;
-  --color-muted: #725d58;
-  --color-accent-soft: #fce8ef;
-  --color-surface-muted: #fff0eb;
-  --color-button-outline: #b4877d;
+  --font-sans: 'NanumSquareNeo', ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #faf9f8;
+  --color-accent: #8f6270;
+  --color-ink: #37353a;
+  --color-line: #e3dddd;
+  --color-muted: #676268;
+  --color-accent-soft: #f2eaed;
+  --color-surface-muted: #f5f2f2;
+  --color-button-outline: #a17c83;
 }
 
 :root {
-  font-family: 'Pretendard', 'SUIT', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #4b332f;
-  background: #fffaf7;
+  font-family: 'NanumSquareNeo', ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-ink);
+  background: var(--color-canvas);
   color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -28,7 +69,7 @@
 
 html {
   min-width: 320px;
-  background: #fffaf7;
+  background: var(--color-canvas);
 }
 
 body {
@@ -39,11 +80,12 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
 ::selection {
-  color: #4b332f;
-  background: #fce8ef;
+  color: var(--color-ink);
+  background: var(--color-accent-soft);
 }

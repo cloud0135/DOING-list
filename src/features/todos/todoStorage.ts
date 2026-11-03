@@ -141,3 +141,12 @@ export function saveTodos(todos: Todo[]): boolean {
     return false
   }
 }
+
+export function clearTodos(): boolean {
+  try {
+    window.localStorage.removeItem(TODO_STORAGE_KEY)
+    return true
+  } catch {
+    return false
+  }
+}

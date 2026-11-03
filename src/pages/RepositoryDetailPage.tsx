@@ -2,19 +2,38 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTodos } from '../features/todos/todoContext'
 import { previewRepositories } from '../features/todos/todoData'
+import type { Repository } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
 
 export function RepositoryDetailPage() {
   const { todoId } = useParams()
-  const { todos, setRepository } = useTodos()
+  const { todos, syncStatus, setRepository } = useTodos()
   const [search, setSearch] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [isUpdating, setIsUpdating] = useState(false)
   const todo = todos.find((item) => item.id === todoId)
 
+  if (!todo && (syncStatus === 'loading' || syncStatus === 'migrating')) {
+    return <p className="py-16 text-center text-sm text-muted" role="status">Todo를 불러오고 있어요.</p>
+  }
   if (!todo) return <NotFoundPage />
+  const activeTodo = todo
 
   const filteredRepositories = previewRepositories.filter((repository) => (
     repository.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
   ))
+
+  async function changeRepository(repository: Repository | null) {
+    setIsUpdating(true)
+    setActionError('')
+    try {
+      await setRepository(activeTodo.id, repository)
+    } catch {
+      setActionError('리포지터리 연결 정보를 저장하지 못했어요. 다시 시도해 주세요.')
+    } finally {
+      setIsUpdating(false)
+    }
+  }
 
   return (
     <div className="mx-auto max-w-3xl py-8 lg:py-12">
@@ -44,7 +63,8 @@ export function RepositoryDetailPage() {
             </div>
             <button
               className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
-              onClick={() => setRepository(todo.id, null)}
+              disabled={isUpdating}
+              onClick={() => { void changeRepository(null) }}
               type="button"
             >
               연결 해제
@@ -84,8 +104,8 @@ export function RepositoryDetailPage() {
                   </div>
                   <button
                     className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft disabled:cursor-default disabled:bg-surface-muted"
-                    disabled={isLinked}
-                    onClick={() => setRepository(todo.id, repository)}
+                    disabled={isLinked || isUpdating}
+                    onClick={() => { void changeRepository(repository) }}
                     type="button"
                   >
                     {isLinked ? '연결됨' : '연결'}
@@ -98,6 +118,7 @@ export function RepositoryDetailPage() {
           <p className="mt-5 text-sm text-muted">검색 결과가 없어요.</p>
         )}
       </section>
+      {actionError && <p className="mt-4 text-sm font-medium text-accent" role="alert">{actionError}</p>}
     </div>
   )
 }

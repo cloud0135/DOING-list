@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useAuth } from '../features/auth/authContext'
 
 type AppShellProps = {
   children: ReactNode
@@ -8,11 +10,33 @@ type AppShellProps = {
 const navClassName = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm font-medium transition ${
     isActive
-      ? 'bg-accent text-ink'
+      ? 'bg-accent text-white'
       : 'text-ink hover:bg-accent-soft'
   }`
 
 export function AppShell({ children }: AppShellProps) {
+  const { pathname } = useLocation()
+  const { user, isLoading, signOut } = useAuth()
+  const [signOutError, setSignOutError] = useState('')
+  const [isSigningOut, setIsSigningOut] = useState(false)
+  const isLoginPage = pathname === '/login'
+
+  const displayName = user
+    ? String(user.user_metadata.user_name ?? user.user_metadata.preferred_username ?? user.email ?? '사용자')
+    : ''
+
+  async function handleSignOut() {
+    setIsSigningOut(true)
+    setSignOutError('')
+    try {
+      await signOut()
+    } catch (error) {
+      setSignOutError(error instanceof Error ? error.message : '로그아웃하지 못했어요.')
+    } finally {
+      setIsSigningOut(false)
+    }
+  }
+
   return (
     <main className="min-h-[100dvh] bg-canvas text-ink">
       <div className="mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col px-4 py-4 sm:px-6 lg:px-10">
@@ -21,22 +45,53 @@ export function AppShell({ children }: AppShellProps) {
             DOING<span className="text-accent">.</span>
           </Link>
 
-          <nav aria-label="주요 메뉴" className="order-3 flex w-full gap-1 sm:order-2 sm:w-auto">
-            <NavLink className={navClassName} end to="/">
-              Todo
-            </NavLink>
-            <NavLink className={navClassName} to="/repositories">
-              GitHub 리포지터리 관리
-            </NavLink>
-          </nav>
+          {!isLoginPage && (
+            <nav aria-label="주요 메뉴" className="order-3 flex w-full gap-1 sm:order-2 sm:w-auto">
+              <NavLink className={navClassName} end to="/">
+                Todo
+              </NavLink>
+              <NavLink className={navClassName} to="/repositories">
+                GitHub 리포지터리 관리
+              </NavLink>
+            </nav>
+          )}
 
-          <Link
-            className="order-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-accent active:translate-y-px sm:order-3"
-            to="/login"
-          >
-            GitHub 로그인
-          </Link>
+          {isLoginPage ? (
+            <Link
+              className="order-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-accent active:translate-y-px sm:order-3"
+              to="/"
+            >
+              홈 화면
+            </Link>
+          ) : user ? (
+            <div className="order-2 flex items-center gap-2 sm:order-3">
+              <span className="hidden max-w-32 truncate text-sm text-muted sm:inline" title={displayName}>{displayName}</span>
+              <button
+                className="rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-accent active:translate-y-px disabled:cursor-wait disabled:opacity-60"
+                disabled={isSigningOut}
+                onClick={() => void handleSignOut()}
+                type="button"
+              >
+                {isSigningOut ? '로그아웃 중…' : '로그아웃'}
+              </button>
+            </div>
+          ) : isLoading ? (
+            <span className="order-2 px-3 py-2 text-sm text-muted sm:order-3">로그인 확인 중…</span>
+          ) : (
+            <Link
+              className="order-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-accent active:translate-y-px sm:order-3"
+              to="/login"
+            >
+              GitHub 로그인
+            </Link>
+          )}
         </header>
+
+        {signOutError && (
+          <p className="mb-4 rounded-xl border border-accent bg-accent-soft px-4 py-3 text-sm text-ink" role="alert">
+            {signOutError}
+          </p>
+        )}
 
         <div className="flex-1">{children}</div>
 

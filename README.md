@@ -5,9 +5,10 @@ Todo에 GitHub 공개 저장소를 연결해 진행 중인 개발 작업을 관�
 ## 현재 상태
 
 - React, TypeScript, Vite 기반 프로젝트 구성이 완료되었습니다.
-- Todo, 로그인, 공개 저장소 선택, 예외 상태 화면의 UI 기반이 구현되어 있습니다.
-- 현재 화면에는 구조 확인을 위한 예시 데이터가 표시됩니다.
-- Todo 저장, Supabase 연동, GitHub 로그인과 API 연동은 다음 개발 단계입니다.
+- Todo 생성·수정·삭제·완료와 비회원 `localStorage` 저장이 구현되어 있습니다.
+- Supabase Todo 데이터 계층, GitHub OAuth 세션, 로그아웃, 로그인 후 로컬 Todo 이전 코드가 구현되어 있습니다.
+- 실제 로그인 사용 전 Supabase 마이그레이션 적용과 GitHub Provider 설정이 필요합니다.
+- GitHub 저장소 목록은 아직 예시 데이터이며 실제 GitHub API 연동은 다음 단계입니다.
 
 ## 프로젝트 소개
 
@@ -205,9 +206,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 1. ✅ React + TypeScript 프로젝트 생성
 2. ✅ 기본 패키지 및 폴더 구조 구성
 3. ✅ Todo, 로그인, 저장소 선택 화면 기반 구현
-4. ⬜ 실제 Todo 생성·수정·삭제 기능 구현
-5. ⬜ Supabase 연결
-6. ⬜ GitHub 로그인 구현
+4. ✅ 실제 Todo 생성·수정·삭제 기능 구현
+5. △ Supabase 연결 코드 완료, 원격 마이그레이션 적용 필요
+6. △ GitHub 로그인·로그아웃 코드 완료, Provider 설정 필요
 7. ⬜ 로그인 사용자의 공개 저장소 조회
 8. ⬜ Todo별 저장소 연결
 9. ⬜ 테스트 및 오류 처리

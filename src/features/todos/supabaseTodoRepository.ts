@@ -31,6 +31,7 @@ type TodoOperation =
   | 'list'
   | 'get'
   | 'create'
+  | 'import'
   | 'update'
   | 'delete'
   | 'complete'
@@ -79,7 +80,7 @@ function notFoundError(operation: TodoOperation) {
   return new TodoRepositoryError(operation, 'Todo not found.', 'PGRST116')
 }
 
-function validateTitle(title: string, operation: 'create' | 'update') {
+function validateTitle(title: string, operation: 'create' | 'import' | 'update') {
   const trimmedTitle = title.trim()
   if (!trimmedTitle) throw new TodoRepositoryError(operation, 'Todo title is required.')
   return trimmedTitle
@@ -87,6 +88,14 @@ function validateTitle(title: string, operation: 'create' | 'update') {
 
 function checklistJson(checklist: TodoChanges['checklist']): Json {
   return checklist.map((item) => ({
+    id: item.id,
+    is_completed: item.completed,
+    title: item.title.trim(),
+  }))
+}
+
+function storedChecklistJson(todo: Todo): Json {
+  return todo.checklist.map((item) => ({
     id: item.id,
     is_completed: item.completed,
     title: item.title.trim(),
@@ -218,6 +227,28 @@ export async function createSupabaseTodo(input: NewTodoInput): Promise<Todo> {
 
   if (error) throw repositoryError('create', error)
   return getSupabaseTodo(data)
+}
+
+export async function importLocalTodo(todo: Todo): Promise<boolean> {
+  const title = validateTitle(todo.title, 'import')
+  if (todo.checklist.some((item) => !item.title.trim())) {
+    throw new TodoRepositoryError('import', 'Checklist titles are required.')
+  }
+
+  const repository = todo.repository?.url ? todo.repository : null
+  const { data, error } = await getSupabaseClient().rpc('import_local_todo_with_checklist', {
+    p_id: todo.id,
+    p_title: title,
+    p_is_completed: todo.isCompleted,
+    p_deadline: todo.dueDate,
+    p_created_at: todo.createdAt,
+    p_updated_at: todo.updatedAt,
+    p_checklist: storedChecklistJson(todo),
+    ...repositoryArgs(repository),
+  })
+
+  if (error) throw repositoryError('import', error)
+  return data
 }
 
 export async function updateSupabaseTodo(todoId: string, changes: TodoChanges): Promise<Todo> {

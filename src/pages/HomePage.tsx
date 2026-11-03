@@ -39,7 +39,7 @@ export function HomePage() {
 
   return (
     <div className="py-6 lg:py-8">
-      <section aria-labelledby="deadline-summary-heading" className="rounded-2xl bg-white px-4 py-3 shadow-[0_12px_32px_rgba(75,51,47,0.06)] sm:px-5">
+      <section aria-labelledby="deadline-summary-heading" className="rounded-2xl bg-white px-4 py-3 shadow-[0_12px_32px_rgba(55,53,58,0.05)] sm:px-5">
         <div className="flex items-center gap-3 sm:gap-5">
           <h1 className="shrink-0 text-sm font-semibold text-ink" id="deadline-summary-heading">마감 일정({deadlineItems.length})</h1>
           <div className="h-7 w-px shrink-0 bg-line" aria-hidden="true" />
@@ -141,58 +141,60 @@ export function HomePage() {
                       to={`/todos/${todo.id}`}
                     />
                     <div className="px-5 py-5">
-                      <div className="flex items-start justify-between gap-4">
-                        <p className={`min-w-0 font-medium ${todo.isCompleted ? 'text-muted line-through' : 'text-ink'}`}>{todo.title}</p>
-                        {todo.dueDate ? (
-                          <time className="shrink-0 text-right text-base font-bold text-accent" dateTime={todo.dueDate}>
-                            {dDayLabel(todo.dueDate)}
-                          </time>
-                        ) : (
-                          <span className="shrink-0 text-right text-xs text-muted">마감일 없음</span>
-                        )}
+                      <div className="flex items-center gap-3">
+                        <div className="relative z-20 shrink-0">
+                          <SewingButtonCheckbox
+                            checked={todo.isCompleted}
+                            id={`todo-complete-${todo.id}`}
+                            itemIndex={0}
+                            label={`${todo.title} 완료`}
+                            onChange={() => { void toggleTodoCompleted(todo.id).catch(() => undefined) }}
+                            size="small"
+                            todoId={todo.id}
+                          />
+                        </div>
+                        <div className="min-w-0 flex flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <p className={`min-w-0 font-medium ${todo.isCompleted ? 'text-muted line-through' : 'text-ink'}`}>{todo.title}</p>
+                          {todo.dueDate ? (
+                            <time className="shrink-0 text-base font-bold text-accent" dateTime={todo.dueDate}>
+                              {dDayLabel(todo.dueDate)}
+                            </time>
+                          ) : (
+                            <span className="shrink-0 text-xs text-muted">마감일 없음</span>
+                          )}
+                        </div>
                       </div>
 
                       <div className="mt-4 w-full">
-                        <p className="text-xs text-muted">하위 체크리스트 {progress.completed}/{progress.total} 완료</p>
                         <div
                           aria-label={`${todo.title} 진행률`}
                           aria-valuemax={100}
                           aria-valuemin={0}
                           aria-valuenow={progress.percent}
-                          className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-line"
+                          className="h-3 w-full overflow-hidden rounded-full bg-line"
                           role="progressbar"
                         >
                           <div className="h-full rounded-full bg-accent" style={{ width: `${progress.percent}%` }} />
                         </div>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+                      <div className="mt-4 flex items-end justify-between gap-4">
                         <Link
-                          className="relative z-20 inline-flex min-w-0 max-w-[60%] rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                          className="relative z-20 inline-flex min-w-0 max-w-[70%] rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
                           to={`/repositories/${todo.id}`}
                         >
                           <span className="truncate">{todo.repository?.name ?? '레포 연결 전'}</span>
                         </Link>
-                        <div className="relative z-20 flex items-center gap-1">
-                          <button
-                            aria-pressed={todo.isCompleted}
-                            className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
-                            onClick={() => toggleTodoCompleted(todo.id)}
-                            type="button"
-                          >
-                            {todo.isCompleted ? '완료 취소' : 'Todo 완료'}
-                          </button>
-                          <button
-                            aria-controls={isExpanded ? `todo-checklist-${todo.id}` : undefined}
-                            aria-expanded={isExpanded}
-                            aria-label={`${todo.title} 하위 체크리스트 ${isExpanded ? '접기' : '펼치기'}`}
-                            className="flex size-8 items-center justify-center rounded-lg text-2xl leading-none text-ink hover:bg-accent-soft"
-                            onClick={() => toggleExpanded(todo.id)}
-                            type="button"
-                          >
-                            <span aria-hidden="true" className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>⌄</span>
-                          </button>
-                        </div>
+                        <button
+                          aria-controls={isExpanded ? `todo-checklist-${todo.id}` : undefined}
+                          aria-expanded={isExpanded}
+                          aria-label={`${todo.title} 하위 체크리스트 ${isExpanded ? '접기' : '펼치기'}`}
+                          className="relative z-20 flex size-8 items-center justify-center rounded-lg text-2xl leading-none text-ink hover:bg-accent-soft"
+                          onClick={() => toggleExpanded(todo.id)}
+                          type="button"
+                        >
+                          <span aria-hidden="true" className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>⌄</span>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -208,7 +210,7 @@ export function HomePage() {
                                 id={`home-check-${todo.id}-${item.id}`}
                                 itemIndex={index}
                                 label={`${item.title} 완료`}
-                                onChange={() => toggleChecklistItem(todo.id, item.id)}
+                                onChange={() => { void toggleChecklistItem(todo.id, item.id).catch(() => undefined) }}
                                 size="small"
                                 todoId={todo.id}
                               />

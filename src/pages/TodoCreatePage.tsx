@@ -19,8 +19,9 @@ export function TodoCreatePage() {
   const [isRepositoryPickerOpen, setIsRepositoryPickerOpen] = useState(false)
   const [titleError, setTitleError] = useState('')
   const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const normalizedTitle = title.trim()
 
@@ -33,9 +34,10 @@ export function TodoCreatePage() {
 
     setTitleError('')
     setSubmitError('')
+    setIsSubmitting(true)
 
     try {
-      const id = addTodo({
+      const id = await addTodo({
         title: normalizedTitle,
         dueDate: dueDate || null,
         checklistTitles: checklist.map((item) => item.title.trim()).filter(Boolean),
@@ -44,6 +46,8 @@ export function TodoCreatePage() {
       navigate(`/todos/${id}`)
     } catch {
       setSubmitError('Todo를 저장하지 못했어요. 다시 시도해 주세요.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -185,7 +189,9 @@ export function TodoCreatePage() {
 
         <div className="flex justify-end gap-2 pt-2">
           <Link className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink hover:bg-accent-soft" to="/">취소</Link>
-          <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-accent" type="submit">Todo 추가 완료</button>
+          <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:cursor-wait disabled:opacity-60" disabled={isSubmitting} type="submit">
+            {isSubmitting ? '저장 중…' : 'Todo 추가 완료'}
+          </button>
         </div>
       </form>
     </div>

@@ -5,12 +5,15 @@ import type { TodoStorageWarning } from './todoStorage'
 export type TodoContextValue = {
   todos: Todo[]
   storageWarning: TodoStorageWarning | null
-  addTodo: (input: NewTodoInput) => string
-  updateTodo: (todoId: string, changes: TodoChanges) => void
-  deleteTodo: (todoId: string) => void
-  toggleTodoCompleted: (todoId: string) => void
-  toggleChecklistItem: (todoId: string, itemId: string) => void
-  setRepository: (todoId: string, repository: Repository | null) => void
+  syncStatus: 'ready' | 'loading' | 'migrating' | 'error'
+  syncError: string | null
+  retrySync: () => void
+  addTodo: (input: NewTodoInput) => Promise<string>
+  updateTodo: (todoId: string, changes: TodoChanges) => Promise<void>
+  deleteTodo: (todoId: string) => Promise<void>
+  toggleTodoCompleted: (todoId: string) => Promise<void>
+  toggleChecklistItem: (todoId: string, itemId: string) => Promise<void>
+  setRepository: (todoId: string, repository: Repository | null) => Promise<void>
 }
 
 export const TodoContext = createContext<TodoContextValue | null>(null)
