@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
 const supabaseKey = (
@@ -10,7 +11,7 @@ const supabaseKey = (
 function createConfiguredClient() {
   if (!supabaseUrl || !supabaseKey) return null
 
-  return createClient(supabaseUrl, supabaseKey, {
+  return createClient<Database>(supabaseUrl, supabaseKey, {
     auth: {
       autoRefreshToken: true,
       detectSessionInUrl: true,
@@ -19,10 +20,10 @@ function createConfiguredClient() {
   })
 }
 
-export const supabase: SupabaseClient | null = createConfiguredClient()
+export const supabase: SupabaseClient<Database> | null = createConfiguredClient()
 export const isSupabaseConfigured = supabase !== null
 
-export function getSupabaseClient(): SupabaseClient {
+export function getSupabaseClient(): SupabaseClient<Database> {
   if (!supabase) {
     throw new Error(
       'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.',
