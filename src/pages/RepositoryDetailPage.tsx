@@ -43,8 +43,10 @@ export function RepositoryDetailPage() {
         {todo.repository ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="font-medium text-ink">{todo.repository.name}</p>
-              <p className="mt-1 text-sm text-muted">{todo.repository.description}</p>
+              <p className="font-medium text-ink">{todo.repository.owner}/{todo.repository.name}</p>
+              <p className="mt-1 text-sm text-muted">
+                {todo.repository.description || `기본 브랜치: ${todo.repository.defaultBranch}`}
+              </p>
               {todo.repository.url && (
                 <a
                   className="mt-2 inline-block text-sm font-medium text-ink underline decoration-accent underline-offset-4"

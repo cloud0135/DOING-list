@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
 import { useTodos } from '../features/todos/todoContext'
-import { previewRepositories } from '../features/todos/todoData'
 import type { Repository } from '../features/todos/todoData'
 
 type DraftItem = { key: number; title: string }
@@ -98,24 +98,14 @@ export function TodoCreatePage() {
           )}
 
           {!repository && isRepositoryPickerOpen && (
-            <div className="mt-4 rounded-xl bg-surface-muted p-4">
-              <p className="text-sm font-semibold text-ink">리포지터리 선택</p>
-              <div className="mt-3 grid gap-2">
-                {previewRepositories.map((item) => (
-                  <button
-                    className="rounded-lg border border-line bg-white px-3 py-2 text-left text-sm text-ink hover:border-accent hover:bg-accent-soft"
-                    key={item.id}
-                    onClick={() => {
-                      setRepository(item)
-                      setIsRepositoryPickerOpen(false)
-                    }}
-                    type="button"
-                  >
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <GitHubRepositoryPicker
+              isUpdating={false}
+              linkedRepository={repository}
+              onSelect={(selectedRepository) => {
+                setRepository(selectedRepository)
+                setIsRepositoryPickerOpen(false)
+              }}
+            />
           )}
 
           <label className="mt-6 block text-sm font-semibold text-ink" htmlFor="new-todo-due-date">마감일</label>
@@ -168,17 +158,32 @@ export function TodoCreatePage() {
           <section className="rounded-2xl bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-ink">연결된 리포지터리</h2>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="font-medium text-ink">{repository.name}</p>
-              <button
-                className="rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
-                onClick={() => {
-                  setRepository(null)
-                  setIsRepositoryPickerOpen(true)
-                }}
-                type="button"
-              >
-                연결 변경
-              </button>
+              <div>
+                <p className="font-medium text-ink">{repository.owner}/{repository.name}</p>
+                <p className="mt-1 text-xs text-muted">기본 브랜치: {repository.defaultBranch}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {repository.url && (
+                  <a
+                    className="rounded-lg px-3 py-2 text-xs font-medium text-muted hover:bg-accent-soft hover:text-ink"
+                    href={repository.url}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    GitHub에서 열기
+                  </a>
+                )}
+                <button
+                  className="rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                  onClick={() => {
+                    setRepository(null)
+                    setIsRepositoryPickerOpen(true)
+                  }}
+                  type="button"
+                >
+                  연결 변경
+                </button>
+              </div>
             </div>
           </section>
         )}

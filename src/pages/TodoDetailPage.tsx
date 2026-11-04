@@ -3,9 +3,10 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SewingButtonCheckbox } from '../components/SewingButtonCheckbox'
 import { TrashIcon } from '../components/TrashIcon'
+import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
 import { useTodos } from '../features/todos/todoContext'
-import { dDayLabel, getProgress, previewRepositories } from '../features/todos/todoData'
-import type { ChecklistItem, TodoChanges } from '../features/todos/todoData'
+import { dDayLabel, getProgress } from '../features/todos/todoData'
+import type { ChecklistItem, Repository, TodoChanges } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
 
 type EditDraft = TodoChanges & { todoId: string }
@@ -18,6 +19,7 @@ export function TodoDetailPage() {
   const [newItemTitle, setNewItemTitle] = useState('')
   const [editError, setEditError] = useState('')
   const [isRepositoryPickerOpen, setIsRepositoryPickerOpen] = useState(false)
+  const [isRepositoryUpdating, setIsRepositoryUpdating] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const foundTodo = todos.find((item) => item.id === todoId)
 
@@ -108,6 +110,19 @@ export function TodoDetailPage() {
     void action().catch(() => {
       setEditError('변경 내용을 저장하지 못했어요. 다시 시도해 주세요.')
     })
+  }
+
+  async function connectRepository(repository: Repository) {
+    setIsRepositoryUpdating(true)
+    setEditError('')
+    try {
+      await setRepository(todo.id, repository)
+      setIsRepositoryPickerOpen(false)
+    } catch {
+      setEditError('리포지터리 연결 정보를 저장하지 못했어요. 다시 시도해 주세요.')
+    } finally {
+      setIsRepositoryUpdating(false)
+    }
   }
 
   return (
@@ -234,7 +249,7 @@ export function TodoDetailPage() {
               className="inline-flex rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
               to={`/repositories/${todo.id}`}
             >
-              {todo.repository.name}
+              {todo.repository.owner}/{todo.repository.name}
             </Link>
           ) : (
             <button
@@ -272,26 +287,11 @@ export function TodoDetailPage() {
         </div>
       </div>
       {!todo.repository && isRepositoryPickerOpen && (
-        <div className="mt-4 rounded-xl bg-white p-4">
-          <p className="text-sm font-semibold text-ink">리포지터리 선택</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {previewRepositories.map((repository) => (
-              <button
-                className="rounded-lg border border-line px-3 py-2 text-left text-sm text-ink hover:border-accent hover:bg-accent-soft"
-                key={repository.id}
-                onClick={() => {
-                  runTodoAction(async () => {
-                    await setRepository(todo.id, repository)
-                    setIsRepositoryPickerOpen(false)
-                  })
-                }}
-                type="button"
-              >
-                {repository.name}
-              </button>
-            ))}
-          </div>
-        </div>
+        <GitHubRepositoryPicker
+          isUpdating={isRepositoryUpdating}
+          linkedRepository={todo.repository}
+          onSelect={(repository) => { void connectRepository(repository) }}
+        />
       )}
       {editError && <p className="mt-3 text-sm font-medium text-accent" role="alert">{editError}</p>}
       {!activeDraft && (

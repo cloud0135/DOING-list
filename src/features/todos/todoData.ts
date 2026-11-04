@@ -89,36 +89,6 @@ export const initialTodos: Todo[] = [
   },
 ]
 
-export const previewRepositories: Repository[] = [
-  {
-    id: 1,
-    name: 'DOING-list',
-    owner: 'cloud0135',
-    description: 'Todo와 GitHub 리포지터리를 연결하는 프로젝트',
-    language: 'TypeScript',
-    url: 'https://github.com/cloud0135/DOING-list',
-    defaultBranch: 'main',
-  },
-  {
-    id: 2,
-    name: 'portfolio-site',
-    owner: 'example-user',
-    description: '개인 포트폴리오 화면을 구성하는 예시 프로젝트',
-    language: 'React',
-    url: null,
-    defaultBranch: 'main',
-  },
-  {
-    id: 3,
-    name: 'study-notes',
-    owner: 'example-user',
-    description: '개발 학습 내용을 정리하는 예시 프로젝트',
-    language: 'Markdown',
-    url: null,
-    defaultBranch: 'main',
-  },
-]
-
 export function getProgress(todo: Todo) {
   const total = todo.checklist.length
   if (todo.isCompleted) return { total, completed: total, percent: 100 }
