@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
 import { useTodos } from '../features/todos/todoContext'
-import { previewRepositories } from '../features/todos/todoData'
 import type { Repository } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
 
 export function RepositoryDetailPage() {
   const { todoId } = useParams()
   const { todos, syncStatus, setRepository } = useTodos()
-  const [search, setSearch] = useState('')
   const [actionError, setActionError] = useState('')
   const [isUpdating, setIsUpdating] = useState(false)
   const todo = todos.find((item) => item.id === todoId)
@@ -18,10 +17,6 @@ export function RepositoryDetailPage() {
   }
   if (!todo) return <NotFoundPage />
   const activeTodo = todo
-
-  const filteredRepositories = previewRepositories.filter((repository) => (
-    repository.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
-  ))
 
   async function changeRepository(repository: Repository | null) {
     setIsUpdating(true)
@@ -75,49 +70,11 @@ export function RepositoryDetailPage() {
         )}
       </section>
 
-      <section aria-labelledby="repository-list-heading" className="mt-6 rounded-2xl bg-white p-5 sm:p-6">
-        <h2 className="text-base font-semibold text-ink" id="repository-list-heading">예시 리포지터리</h2>
-        <p className="mt-1 text-sm text-muted">실제 GitHub 목록은 로그인 연결 후 표시됩니다.</p>
-        <label className="mt-5 block text-sm font-medium text-ink" htmlFor="repository-search">이름으로 검색</label>
-        <input
-          className="mt-2 w-full rounded-xl bg-surface-muted px-4 py-3 text-sm text-ink placeholder:text-muted"
-          id="repository-search"
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="리포지터리 이름"
-          type="search"
-          value={search}
-        />
-
-        {filteredRepositories.length > 0 ? (
-          <ul className="mt-5">
-            {filteredRepositories.map((repository) => {
-              const isLinked = todo.repository?.id === repository.id
-
-              return (
-                <li className="flex flex-wrap items-center justify-between gap-4 py-4" key={repository.id}>
-                  <div>
-                    <p className="font-medium text-ink">{repository.name}</p>
-                    <p className="mt-1 text-sm text-muted">{repository.description}</p>
-                    <span className="mt-2 inline-block rounded-lg bg-accent-soft px-2 py-1 text-xs text-ink">
-                      {repository.language}
-                    </span>
-                  </div>
-                  <button
-                    className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft disabled:cursor-default disabled:bg-surface-muted"
-                    disabled={isLinked || isUpdating}
-                    onClick={() => { void changeRepository(repository) }}
-                    type="button"
-                  >
-                    {isLinked ? '연결됨' : '연결'}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <p className="mt-5 text-sm text-muted">검색 결과가 없어요.</p>
-        )}
-      </section>
+      <GitHubRepositoryPicker
+        isUpdating={isUpdating}
+        linkedRepository={todo.repository}
+        onSelect={(repository) => { void changeRepository(repository) }}
+      />
       {actionError && <p className="mt-4 text-sm font-medium text-accent" role="alert">{actionError}</p>}
     </div>
   )
