@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
+import { useRepositoryAnalysis } from '../features/github/repositoryAnalysisContext'
 import { useTodos } from '../features/todos/todoContext'
 import type { Repository } from '../features/todos/todoData'
 
@@ -9,6 +10,7 @@ type DraftItem = { key: number; title: string }
 
 export function TodoCreatePage() {
   const { addTodo } = useTodos()
+  const { startRepositoryAnalysis } = useRepositoryAnalysis()
   const navigate = useNavigate()
   const nextItemKey = useRef(1)
   const titleInputRef = useRef<HTMLInputElement>(null)
@@ -43,6 +45,7 @@ export function TodoCreatePage() {
         checklistTitles: checklist.map((item) => item.title.trim()).filter(Boolean),
         repository,
       })
+      if (repository) startRepositoryAnalysis(id, repository)
       navigate(`/todos/${id}`)
     } catch {
       setSubmitError('Todo를 저장하지 못했어요. 다시 시도해 주세요.')
@@ -61,13 +64,13 @@ export function TodoCreatePage() {
       <h1 className="mt-8 text-2xl font-semibold tracking-[-0.04em] text-ink sm:text-3xl">Todo 추가</h1>
 
       <form className="mt-6 space-y-5" noValidate onSubmit={handleSubmit}>
-        <section className="rounded-2xl bg-white p-5 sm:p-6">
+        <section className="rounded-md border border-line bg-white p-5 sm:p-6">
           <label className="block text-sm font-semibold text-ink" htmlFor="new-todo-title">프로젝트 이름</label>
           <input
             aria-describedby={titleError ? 'new-todo-title-error' : undefined}
             aria-invalid={Boolean(titleError)}
             autoFocus
-            className="mt-2 w-full rounded-xl bg-surface-muted px-4 py-3 text-base text-ink outline-accent"
+            className="mt-2 w-full rounded-md border border-line bg-surface-muted/55 px-4 py-3 text-base text-ink outline-accent"
             id="new-todo-title"
             onChange={(event) => {
               setTitle(event.target.value)
@@ -86,10 +89,36 @@ export function TodoCreatePage() {
             </p>
           )}
 
-          {!repository && (
+          {repository ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex max-w-full rounded-md border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink">
+                <span className="truncate">{repository.owner}/{repository.name}</span>
+              </span>
+              {repository.url && (
+                <a
+                  className="rounded-md px-3 py-2.5 text-sm font-medium text-muted hover:bg-accent-soft hover:text-ink"
+                  href={repository.url}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  GitHub에서 열기
+                </a>
+              )}
+              <button
+                className="rounded-md border border-line px-3 py-2.5 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                onClick={() => {
+                  setRepository(null)
+                  setIsRepositoryPickerOpen(true)
+                }}
+                type="button"
+              >
+                연결 변경
+              </button>
+            </div>
+          ) : (
             <button
               aria-expanded={isRepositoryPickerOpen}
-              className="mt-4 rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+              className="mt-4 rounded-md border border-line px-4 py-2.5 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
               onClick={() => setIsRepositoryPickerOpen((current) => !current)}
               type="button"
             >
@@ -110,7 +139,7 @@ export function TodoCreatePage() {
 
           <label className="mt-6 block text-sm font-semibold text-ink" htmlFor="new-todo-due-date">마감일</label>
           <input
-            className="mt-2 rounded-xl bg-surface-muted px-4 py-3 text-sm text-ink outline-accent"
+            className="mt-2 rounded-md border border-line bg-surface-muted/55 px-4 py-3 text-sm text-ink outline-accent"
             id="new-todo-due-date"
             onChange={(event) => setDueDate(event.target.value)}
             type="date"
@@ -119,7 +148,7 @@ export function TodoCreatePage() {
           <p className="mt-2 text-xs text-muted">마감일은 선택 항목이에요.</p>
         </section>
 
-        <section className="rounded-2xl bg-white p-5 sm:p-6">
+        <section className="rounded-md border border-line bg-white p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-ink">하위 체크리스트</h2>
           {checklist.length > 0 && (
             <ol className="mt-4 space-y-3">
@@ -153,40 +182,6 @@ export function TodoCreatePage() {
             + 하위 항목 추가
           </button>
         </section>
-
-        {repository && (
-          <section className="rounded-2xl bg-white p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-ink">연결된 리포지터리</h2>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-medium text-ink">{repository.owner}/{repository.name}</p>
-                <p className="mt-1 text-xs text-muted">기본 브랜치: {repository.defaultBranch}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                {repository.url && (
-                  <a
-                    className="rounded-lg px-3 py-2 text-xs font-medium text-muted hover:bg-accent-soft hover:text-ink"
-                    href={repository.url}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    GitHub에서 열기
-                  </a>
-                )}
-                <button
-                  className="rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft"
-                  onClick={() => {
-                    setRepository(null)
-                    setIsRepositoryPickerOpen(true)
-                  }}
-                  type="button"
-                >
-                  연결 변경
-                </button>
-              </div>
-            </div>
-          </section>
-        )}
 
         {submitError && (
           <p className="text-sm font-medium text-accent" role="alert">{submitError}</p>

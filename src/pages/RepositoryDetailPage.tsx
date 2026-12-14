@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
+import { useRepositoryAnalysis } from '../features/github/repositoryAnalysisContext'
 import { useTodos } from '../features/todos/todoContext'
 import type { Repository } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
@@ -8,6 +9,7 @@ import { NotFoundPage } from './NotFoundPage'
 export function RepositoryDetailPage() {
   const { todoId } = useParams()
   const { todos, syncStatus, setRepository } = useTodos()
+  const { startRepositoryAnalysis } = useRepositoryAnalysis()
   const [actionError, setActionError] = useState('')
   const [isUpdating, setIsUpdating] = useState(false)
   const todo = todos.find((item) => item.id === todoId)
@@ -23,6 +25,7 @@ export function RepositoryDetailPage() {
     setActionError('')
     try {
       await setRepository(activeTodo.id, repository)
+      if (repository) startRepositoryAnalysis(activeTodo.id, repository)
     } catch {
       setActionError('리포지터리 연결 정보를 저장하지 못했어요. 다시 시도해 주세요.')
     } finally {
@@ -38,7 +41,7 @@ export function RepositoryDetailPage() {
       </h1>
       <p className="mt-2 text-sm text-muted">이 업무에 연결할 GitHub 리포지터리를 관리합니다.</p>
 
-      <section aria-labelledby="linked-repository-heading" className="mt-8 rounded-2xl bg-white p-5 sm:p-6">
+      <section aria-labelledby="linked-repository-heading" className="mt-8 rounded-md border border-line bg-white p-5 sm:p-6">
         <h2 className="text-base font-semibold text-ink" id="linked-repository-heading">현재 연결</h2>
         {todo.repository ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
@@ -58,14 +61,24 @@ export function RepositoryDetailPage() {
                 </a>
               )}
             </div>
-            <button
-              className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
-              disabled={isUpdating}
-              onClick={() => { void changeRepository(null) }}
-              type="button"
-            >
-              연결 해제
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                disabled={isUpdating}
+                onClick={() => { if (todo.repository) startRepositoryAnalysis(todo.id, todo.repository) }}
+                type="button"
+              >
+                Markdown 분석
+              </button>
+              <button
+                className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                disabled={isUpdating}
+                onClick={() => { void changeRepository(null) }}
+                type="button"
+              >
+                연결 해제
+              </button>
+            </div>
           </div>
         ) : (
           <p className="mt-3 text-sm text-muted">아직 연결된 리포지터리가 없어요.</p>

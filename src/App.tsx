@@ -4,6 +4,7 @@ import { AppShell } from './components/AppShell'
 import { StorageNotice } from './components/StorageNotice'
 import { TodoSyncNotice } from './components/TodoSyncNotice'
 import { AuthProvider } from './features/auth/AuthProvider'
+import { RepositoryAnalysisProvider } from './features/github/RepositoryAnalysisProvider'
 import { TodoProvider } from './features/todos/TodoProvider'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -19,20 +20,22 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <TodoProvider>
-          <AppShell>
-            <StorageNotice />
-            <TodoSyncNotice />
-            <Routes>
-              <Route element={<HomePage />} path="/" />
-              <Route element={<TodoCreatePage />} path="/todos/new" />
-              <Route element={<TodoDetailPage />} path="/todos/:todoId" />
-              <Route element={<LoginPage />} path="/login" />
-              <Route element={<RepositoriesPage />} path="/repositories" />
-              <Route element={<RepositoryDetailPage />} path="/repositories/:todoId" />
-              <Route element={<StatesPage />} path="/states" />
-              <Route element={<NotFoundPage />} path="*" />
-            </Routes>
-          </AppShell>
+          <RepositoryAnalysisProvider>
+            <AppShell>
+              <StorageNotice />
+              <TodoSyncNotice />
+              <Routes>
+                <Route element={<HomePage />} path="/" />
+                <Route element={<TodoCreatePage />} path="/todos/new" />
+                <Route element={<TodoDetailPage />} path="/todos/:todoId" />
+                <Route element={<LoginPage />} path="/login" />
+                <Route element={<RepositoriesPage />} path="/repositories" />
+                <Route element={<RepositoryDetailPage />} path="/repositories/:todoId" />
+                <Route element={<StatesPage />} path="/states" />
+                <Route element={<NotFoundPage />} path="*" />
+              </Routes>
+            </AppShell>
+          </RepositoryAnalysisProvider>
         </TodoProvider>
       </AuthProvider>
     </BrowserRouter>
