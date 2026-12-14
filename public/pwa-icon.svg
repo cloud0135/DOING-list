@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">DOING-list</title>
+  <desc id="description">올리브색 배경 위에 체크된 할 일 목록</desc>
+  <rect width="512" height="512" rx="112" fill="#4c535a"/>
+  <rect x="92" y="76" width="328" height="360" rx="56" fill="#fff"/>
+  <circle cx="160" cy="178" r="28" fill="#e9edf0" stroke="#4c535a" stroke-width="14"/>
+  <path d="m145 178 11 11 22-27" fill="none" stroke="#4c535a" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+  <path d="M218 178h126" stroke="#272c31" stroke-linecap="round" stroke-width="20"/>
+  <circle cx="160" cy="256" r="28" fill="#e9edf0" stroke="#4c535a" stroke-width="14"/>
+  <path d="m145 256 11 11 22-27" fill="none" stroke="#4c535a" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+  <path d="M218 256h102" stroke="#272c31" stroke-linecap="round" stroke-width="20"/>
+  <circle cx="160" cy="334" r="28" fill="#fff" stroke="#d5dade" stroke-width="14"/>
+  <path d="M218 334h76" stroke="#6b737b" stroke-linecap="round" stroke-width="20"/>
+</svg>
