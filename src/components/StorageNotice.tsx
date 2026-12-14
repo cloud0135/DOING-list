@@ -10,7 +10,7 @@ export function StorageNotice() {
   if (storageWarning === null) return null
 
   return (
-    <div className="rounded-xl border border-accent bg-accent-soft px-4 py-3 text-sm text-ink" role="alert">
+    <div className="rounded-md border border-accent bg-accent-soft px-4 py-3 text-sm text-ink" role="alert">
       {warningMessages[storageWarning]}
     </div>
   )

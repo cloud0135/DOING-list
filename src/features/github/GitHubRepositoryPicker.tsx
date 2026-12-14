@@ -105,7 +105,7 @@ export function GitHubRepositoryPicker({
   }
 
   return (
-    <section aria-labelledby="repository-list-heading" className="mt-6 rounded-2xl bg-white p-5 sm:p-6">
+    <section aria-labelledby="repository-list-heading" className="mt-6 rounded-md border border-line bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-ink" id="repository-list-heading">내 공개 리포지터리</h2>
@@ -143,7 +143,7 @@ export function GitHubRepositoryPicker({
         <>
           <label className="mt-5 block text-sm font-medium text-ink" htmlFor="repository-search">이름으로 검색</label>
           <input
-            className="mt-2 w-full rounded-xl bg-surface-muted px-4 py-3 text-sm text-ink placeholder:text-muted"
+            className="mt-2 w-full rounded-md border border-line bg-surface-muted/55 px-4 py-3 text-sm text-ink placeholder:text-muted"
             disabled={isLoading}
             id="repository-search"
             onChange={(event) => setSearch(event.target.value)}

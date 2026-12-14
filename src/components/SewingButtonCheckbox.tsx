@@ -54,7 +54,7 @@ export function SewingButtonCheckbox({ checked, id, itemIndex, label, onChange, 
   const shape = shapeOrder[(todoIdSeed + itemIndex) % shapeOrder.length]
 
   return (
-    <span className={`relative inline-block shrink-0 rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${size === 'small' ? 'size-10' : 'size-12'} ${isTodoCompleted ? '[&+label]:text-muted [&+label]:line-through' : ''}`}>
+    <span className={`relative inline-block shrink-0 rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${size === 'small' ? 'size-10' : 'size-12'}`}>
       <input
         aria-label={label}
         checked={displayedChecked}

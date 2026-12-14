@@ -9,9 +9,9 @@ export function RepositoriesPage() {
       <h1 className="text-3xl font-semibold tracking-[-0.04em] text-ink">GitHub 리포지터리 관리</h1>
       <p className="mt-3 text-sm text-muted">프로젝트 또는 업무를 선택해 연결된 리포지터리를 확인하세요.</p>
 
-      <ul className="mt-8 space-y-3">
+      <ul className="mt-8 divide-y divide-line border-y border-line">
         {todos.map((todo) => (
-          <li className="overflow-hidden rounded-2xl bg-white" key={todo.id}>
+          <li className="overflow-hidden bg-white" key={todo.id}>
             <Link
               className="flex items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-accent-soft/40"
               to={`/repositories/${todo.id}`}

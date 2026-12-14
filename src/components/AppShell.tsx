@@ -8,10 +8,10 @@ type AppShellProps = {
 }
 
 const navClassName = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition ${
+  `border-b px-2 py-3 text-sm font-medium transition ${
     isActive
-      ? 'bg-accent text-white'
-      : 'text-ink hover:bg-accent-soft'
+      ? 'border-accent text-ink'
+      : 'border-transparent text-muted hover:border-line hover:text-ink'
   }`
 
 export function AppShell({ children }: AppShellProps) {
@@ -39,8 +39,8 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <main className="min-h-[100dvh] bg-canvas text-ink">
-      <div className="mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col px-4 py-4 sm:px-6 lg:px-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 pb-4">
+      <div className="mx-auto flex min-h-[100dvh] max-w-[1320px] flex-col bg-paper px-4 sm:px-6 lg:border-x lg:border-line lg:px-10">
+        <header className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 border-b border-line py-2">
           <Link className="text-lg font-semibold tracking-[-0.04em]" to="/">
             DOING<span className="text-accent">.</span>
           </Link>
@@ -58,7 +58,7 @@ export function AppShell({ children }: AppShellProps) {
 
           {isLoginPage ? (
             <Link
-              className="order-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-accent active:translate-y-px sm:order-3"
+              className="order-2 rounded-md border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
               to="/"
             >
               홈 화면
@@ -67,7 +67,7 @@ export function AppShell({ children }: AppShellProps) {
             <div className="order-2 flex items-center gap-2 sm:order-3">
               <span className="hidden max-w-32 truncate text-sm text-muted sm:inline" title={displayName}>{displayName}</span>
               <button
-                className="rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-accent active:translate-y-px disabled:cursor-wait disabled:opacity-60"
+                className="rounded-md border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-60"
                 disabled={isSigningOut}
                 onClick={() => void handleSignOut()}
                 type="button"
@@ -79,7 +79,7 @@ export function AppShell({ children }: AppShellProps) {
             <span className="order-2 px-3 py-2 text-sm text-muted sm:order-3">로그인 확인 중…</span>
           ) : (
             <Link
-              className="order-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-accent active:translate-y-px sm:order-3"
+              className="order-2 rounded-md border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
               to="/login"
             >
               GitHub 로그인
@@ -88,7 +88,7 @@ export function AppShell({ children }: AppShellProps) {
         </header>
 
         {signOutError && (
-          <p className="mb-4 rounded-xl border border-accent bg-accent-soft px-4 py-3 text-sm text-ink" role="alert">
+          <p className="mb-4 border border-accent bg-accent-soft px-4 py-3 text-sm text-ink" role="alert">
             {signOutError}
           </p>
         )}
