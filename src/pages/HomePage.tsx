@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { GitHubContributionCalendar } from '../components/GitHubContributionCalendar'
 import { SewingButtonCheckbox } from '../components/SewingButtonCheckbox'
 import { useAuth } from '../features/auth/authContext'
 import { useTodos } from '../features/todos/todoContext'
@@ -332,6 +333,8 @@ export function HomePage() {
               <dd className="mt-1 text-2xl font-semibold text-ink">{remainingCount}</dd>
             </div>
           </dl>
+
+          <GitHubContributionCalendar />
         </aside>
       </div>
     </div>
