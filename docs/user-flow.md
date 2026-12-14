@@ -113,18 +113,16 @@ flowchart TD
     DEFAULT --> SELECT{정렬 기준 선택}
 
     SELECT -->|마감일| DEADLINE_SORT[마감일순]
-    SELECT -->|생성일| CREATED_SORT[생성일순]
-    SELECT -->|제목| TITLE_SORT[제목순]
+    SELECT -->|이름| TITLE_SORT[이름순]
 
     DEADLINE_SORT --> RENDER[정렬된 Todo 목록 표시]
-    CREATED_SORT --> RENDER
     TITLE_SORT --> RENDER
 ```
 
 ### 마감일이 없는 Todo 처리
 
-- 마감일이 있는 Todo는 날짜를 기준으로 정렬한다.
-- 마감일이 없는 Todo는 목록의 마지막에 표시한다.
+- 마감일순에서는 오늘을 포함한 예정 작업 다음에 마감일 없는 Todo를 표시한다.
+- 기한이 지난 Todo는 두 정렬 방식 모두 목록 하단에 표시한다.
 - 마감일이 없는 Todo도 반복 일정이 아니며, 일반 Todo로 저장한다.
 - 같은 마감일이면 생성일이 빠른 Todo를 먼저 표시한다.
 
@@ -177,7 +175,7 @@ FigJam에서는 아래 순서로 영역을 나누면 된다.
 1. **진입·로그인 영역**: 서비스 접속 → 비로그인 또는 GitHub 로그인
 2. **Todo 관리 영역**: 추가 → 수정 → 완료 → 삭제
 3. **레포 연결 영역**: 공개 레포 조회 → 검색 → 선택 → 연결
-4. **정렬 영역**: 마감일순·생성일순·제목순
+4. **정렬 영역**에서 마감일순과 이름순을 선택한다.
 5. **데이터 이전 영역**: localStorage → Supabase 병합
 6. **확장 영역**: 비공개 레포·Google 로그인·Gemini 분석
 

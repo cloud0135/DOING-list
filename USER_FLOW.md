@@ -11,7 +11,7 @@
 - Todo별 GitHub 공개 레포 연결
 - GitHub 공개 레포 검색·선택
 - 연결한 레포 페이지로 이동
-- 마감일·생성일·제목 기준 정렬
+- 마감일순·이름순 정렬
 - 기본 정렬 기준은 마감일순
 
 ### 추후 확장
@@ -126,19 +126,17 @@ flowchart TD
     DEFAULT --> SELECT{정렬 기준 선택}
 
     SELECT -->|마감일| DEADLINE[마감일순]
-    SELECT -->|생성일| CREATED[생성일순]
-    SELECT -->|제목| TITLE[제목순]
+    SELECT -->|이름| TITLE[이름순]
 
     DEADLINE --> RESULT[정렬된 Todo 목록]
-    CREATED --> RESULT
     TITLE --> RESULT
 ```
 
 ### 마감일이 없는 Todo 처리
 
 - 마감일이 없는 Todo도 일반 Todo로 저장한다.
-- 마감일이 있는 Todo를 먼저 표시한다.
-- 마감일이 없는 Todo는 목록의 마지막에 표시한다.
+- 마감일순에서는 오늘을 포함한 예정 작업 다음에 마감일 없는 Todo를 표시한다.
+- 기한이 지난 Todo는 두 정렬 방식 모두 목록 하단에 표시한다.
 - 같은 마감일이면 생성일이 빠른 Todo를 먼저 표시한다.
 
 ## 5. 로그인 후 데이터 이전

@@ -8,7 +8,9 @@ Todo에 GitHub 공개 저장소를 연결해 진행 중인 개발 작업을 관�
 - Todo 생성·수정·삭제·완료와 비회원 `localStorage` 저장이 구현되어 있습니다.
 - Supabase Todo 데이터 계층, GitHub OAuth 세션, 로그아웃, 로그인 후 로컬 Todo 이전 코드가 구현되어 있습니다.
 - 실제 로그인 사용 전 Supabase 마이그레이션 적용과 GitHub Provider 설정이 필요합니다.
-- GitHub 저장소 목록은 아직 예시 데이터이며 실제 GitHub API 연동은 다음 단계입니다.
+- GitHub 공개 저장소를 조회해 Todo에 연결할 수 있습니다.
+- 연결한 공개 저장소의 Markdown을 분석해 체크리스트를 제안합니다.
+- 설치 가능한 PWA와 오프라인 앱 셸이 구성되어 있습니다.
 
 ## 프로젝트 소개
 
@@ -25,9 +27,9 @@ DOING-list는 Todo 관리와 작업 진행 단계 확인을 중심으로 합니�
 - Todo 생성, 수정, 삭제
 - Todo 완료 처리
 - 마감일 설정
-- 마감일순, 생성일순, 제목순 정렬
-- 기본 정렬 기준은 마감일순
-- 마감일이 없는 Todo는 마감일이 있는 Todo 뒤에 표시
+- 마감일순(기본)과 이름순 정렬
+- 기본 정렬에서는 오늘 이후 마감인 Todo, 마감일 없는 Todo, 기한이 지난 Todo 순으로 표시
+- 오늘 메모를 사용자와 날짜별로 현재 브라우저에 저장
 
 ### GitHub 기능
 
@@ -38,13 +40,13 @@ DOING-list는 Todo 관리와 작업 진행 단계 확인을 중심으로 합니�
 - 연결한 레포의 GitHub 페이지 열기
 - 연결된 레포 해제
 - 연결된 레포 조회 및 분석
+- GitHub 기여도 달력에서 최근 1년 활동 확인
 
 ## 현재 제외하는 기능
 
 다음 기능은 1차 MVP 이후 확장합니다.
 
 - 비공개 레포 조회
-- Gemini를 이용한 레포 분석
 - Google 로그인
 - Todo 공유
 - 반복 일정
@@ -52,18 +54,6 @@ DOING-list는 Todo 관리와 작업 진행 단계 확인을 중심으로 합니�
 - 오프라인 동기화
 
 ## 향후 확장 계획
-
-### Gemini 레포 분석
-
-공개 레포의 README, 파일 구조, 커밋 정보를 분석해 다음 내용을 제공할 예정입니다.
-
-- 현재 프로젝트 개발 단계
-- 완료된 작업
-- 진행 중인 작업
-- 남은 작업
-- 다음에 할 일을 추천
-
-Gemini API 키는 브라우저에 노출하지 않고 서버에서만 사용합니다.
 
 ### 비공개 레포 지원
 
@@ -87,16 +77,17 @@ Google 로그인을 추가할 수 있습니다. 다만 Google로 로그인한 �
 - React 19
 - TypeScript 6
 - Vite 8
+- Vite PWA + Workbox
 - React Router
 - Tailwind CSS
 
-### 연동 예정
+### 인증, 데이터 및 분석
 
 - Supabase Auth
 - Supabase Database
 - GitHub OAuth
-- GitHub REST API
-- Zustand
+- GitHub REST API 및 GraphQL API
+- Node.js 분석 서버 및 Gemini API
 
 ### 배포 예정
 
@@ -109,13 +100,16 @@ Google 로그인을 추가할 수 있습니다. 다만 Google로 로그인한 �
 DOING-list/
 ├─ docs/
 ├─ public/
+├─ server/
 ├─ src/
-│  ├─ assets/
 │  ├─ components/
+│  ├─ features/
+│  ├─ lib/
 │  ├─ pages/
 │  ├─ App.tsx
 │  ├─ index.css
 │  └─ main.tsx
+├─ supabase/
 ├─ index.html
 ├─ package.json
 └─ vite.config.ts
@@ -166,7 +160,13 @@ npm ci
 npm run dev
 ```
 
-3. 터미널에 표시된 로컬 주소를 브라우저에서 엽니다.
+3. 저장소 분석을 사용할 경우 아래 환경변수 설정을 마친 뒤 별도 터미널에서 API 서버를 실행합니다.
+
+```bash
+npm run dev:api
+```
+
+4. 터미널에 표시된 로컬 주소를 브라우저에서 엽니다.
 
 ### 변경 사항 확인
 
@@ -184,14 +184,34 @@ npm run build
 
 ## 환경변수
 
-프로젝트 최상위의 `.env.example`을 복사해 개발 환경은 `.env.development.local`, 운영 빌드는 `.env.production.local`로 관리합니다. Vite는 실행 모드에 맞는 파일을 자동으로 불러옵니다.
+비회원 Todo는 별도 설정 없이 사용할 수 있습니다. 로그인과 분석을 함께 사용하려면 루트에 `.env.example`을 복사해 `.env`를 만듭니다. 기존 `.env`가 있으면 누락된 항목만 추가합니다.
+
+Vite는 개발 중 `.env.development.local`, 운영 빌드 시 `.env.production.local`에 지정한 값을 우선합니다. `npm run dev:api`는 `.env`를 읽습니다.
 
 ```env
 VITE_SUPABASE_URL=your-supabase-url
 VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+VITE_REPOSITORY_ANALYSIS_ENDPOINT=/api/repositories/analyze
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-3.6-flash
 ```
 
-`VITE_` 접두사가 붙은 값은 브라우저 번들에 포함됩니다. 여기에는 공개 클라이언트용 Supabase publishable key만 사용하고, secret key, service role key, 비밀번호, 개인 토큰, Gemini API 키는 저장하지 않습니다. 기존 프로젝트의 anon key도 클라이언트 모듈에서 호환합니다. 실제 환경변수 파일은 Git에 포함되지 않습니다.
+`VITE_` 접두사가 붙은 값은 브라우저 번들에 포함됩니다. Gemini 키는 `GEMINI_API_KEY`로 서버에만 둡니다. 실제 환경변수 파일은 Git에 포함되지 않습니다.
+
+## Gemini 레포 분석 연결
+
+1. `VITE_REPOSITORY_ANALYSIS_ENDPOINT`를 `/api/repositories/analyze`로 설정합니다.
+2. `.env`의 `GEMINI_API_KEY`에 Google AI Studio에서 발급한 키를 입력합니다.
+3. `npm run dev`와 `npm run dev:api`를 각각 실행합니다.
+4. Todo에서 공개 저장소를 연결하면 저장소 최상위의 Markdown을 최대 6개(본문 합계 최대 24KB) 읽고 Gemini에 한 번 분석을 요청합니다.
+5. 팀원별 파일 배정이 있으면 팀원을 선택합니다. 서버가 GitHub 파일명과 대조해 확인한 작업을 제안합니다.
+6. 팀원별 파일 배정이 없으면 문서의 목표, 사용자 흐름, 미완료 항목을 바탕으로 단계별 제안을 표시합니다. **체크리스트 추가**에서 **추가하기**를 선택하면 중복 제목을 제외하고 새 항목을 붙입니다. **덮어쓰기**를 선택하면 제안 목록으로 교체합니다.
+
+이미 연결한 저장소는 저장소 상세의 **Markdown 분석**으로 시작할 수 있습니다.
+
+Todo 상세에서 **레포 새로고침**을 누르면 서버가 체크리스트 항목의 ID와 제목, 공개 파일 경로, 최상위 Markdown을 Gemini에 보내 관련 파일을 찾습니다. 연결된 파일마다 앞 2,048바이트에 공백을 제외한 문자가 3개 이상 있으면 해당 항목을 자동 완료합니다. 실제 구현 여부는 직접 확인하세요.
+
+분석 서버는 기본적으로 `http://localhost:8787`에서 실행되며, Vite 개발 서버가 `/api` 요청을 이 주소로 전달합니다. 배포할 때는 `server/index.mjs`를 Cloud Run 같은 서버 환경에 함께 배포하고 `GEMINI_API_KEY`를 Secret Manager 또는 서버 환경변수로 설정해야 합니다.
 
 ## GitHub 로그인 설정
 
@@ -201,19 +221,12 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 4. Supabase URL과 Client ID, Client Secret 설정
 5. 로컬 및 배포 환경의 Redirect URL 등록
 
-## 개발 단계
+## 출시 전 확인 사항
 
-1. ✅ React + TypeScript 프로젝트 생성
-2. ✅ 기본 패키지 및 폴더 구조 구성
-3. ✅ Todo, 로그인, 저장소 선택 화면 기반 구현
-4. ✅ 실제 Todo 생성·수정·삭제 기능 구현
-5. △ Supabase 연결 코드 완료, 원격 마이그레이션 적용 필요
-6. △ GitHub 로그인·로그아웃 코드 완료, Provider 설정 필요
-7. ⬜ 로그인 사용자의 공개 저장소 조회
-8. ⬜ Todo별 저장소 연결
-9. ⬜ 테스트 및 오류 처리
-10. ⬜ GCP Cloud Run 배포
-11. ⬜ Gemini 분석과 비공개 저장소 기능 확장
+- [Supabase 설정](supabase/README.md)과 GitHub 로그인, 비회원 Todo 이전을 실제 계정으로 확인합니다.
+- 공개 저장소 연결, 기여도 조회, Gemini 제안 및 진행 상태 갱신을 실제 API로 확인합니다.
+- 모바일에서 PWA 설치와 오프라인 앱 실행을 점검합니다.
+- Cloud Run 배포 후 운영 URL에서 로그인과 분석 API 연결을 다시 확인합니다.
 
 ## 저장소
 
