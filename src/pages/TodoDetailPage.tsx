@@ -8,6 +8,7 @@ import { checkRepositoryProgress } from '../features/github/repositoryAnalysisAp
 import { useRepositoryAnalysis } from '../features/github/repositoryAnalysisContext'
 import { useTodos } from '../features/todos/todoContext'
 import { dDayLabel, getProgress } from '../features/todos/todoData'
+import { markerToneForTodo } from '../features/todos/markerTone'
 import type { ChecklistItem, Repository, TodoChanges } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -37,6 +38,7 @@ export function TodoDetailPage() {
   if (!foundTodo) return <NotFoundPage />
 
   const todo = foundTodo
+  const markerTone = markerToneForTodo(todo.id)
   const activeDraft = draft?.todoId === todo.id ? draft : null
   const visibleTodo = activeDraft ? { ...todo, ...activeDraft } : todo
   const progress = getProgress(visibleTodo)
@@ -238,21 +240,23 @@ export function TodoDetailPage() {
                 <label className="min-w-[12rem] flex-1">
                   <span className="sr-only">Todo 제목</span>
                   <input
-                    className="w-full rounded-md border border-line bg-white px-3 py-2 text-base font-semibold text-ink outline-accent"
+                    className="w-full rounded-md border border-line bg-surface px-3 py-2 text-base font-semibold text-ink outline-accent"
                     onChange={(event) => updateDraft({ title: event.target.value })}
                     type="text"
                     value={activeDraft.title}
                   />
                 </label>
               ) : (
-                <h1 className={`min-w-0 text-base font-semibold text-ink ${todo.isCompleted ? 'text-muted line-through' : ''}`}>{todo.title}</h1>
+                <h1 className="min-w-0 text-base font-semibold text-ink">
+                  <span className={todo.isCompleted ? `checklist-highlight ${markerTone}` : ''}>{todo.title}</span>
+                </h1>
               )}
 
               {activeDraft ? (
                 <label className="shrink-0">
                   <span className="sr-only">마감일</span>
                   <input
-                    className="rounded-md border border-line bg-white px-2.5 py-2 text-sm text-ink outline-accent"
+                    className="rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-ink outline-accent"
                     onChange={(event) => updateDraft({ dueDate: event.target.value || null })}
                     type="date"
                     value={activeDraft.dueDate ?? ''}
@@ -268,7 +272,7 @@ export function TodoDetailPage() {
             <div className="mt-2">
               {todo.repository ? (
                 <Link
-                  className="inline-flex max-w-full rounded-md border border-line bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                  className="inline-flex max-w-full rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
                   to={`/repositories/${todo.id}`}
                 >
                   <span className="truncate">{todo.repository.name}</span>
@@ -276,7 +280,7 @@ export function TodoDetailPage() {
               ) : (
                 <button
                   aria-expanded={isRepositoryPickerOpen}
-                  className="rounded-md border border-line bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                  className="rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
                   onClick={() => setIsRepositoryPickerOpen((current) => !current)}
                   type="button"
                 >
@@ -324,7 +328,7 @@ export function TodoDetailPage() {
       {isChecklistExpanded && (
         <section
           aria-label="체크리스트"
-          className={`mt-6 rounded-md border border-line p-5 sm:p-6 ${activeDraft ? 'bg-surface-muted/55' : 'bg-white'}`}
+          className={`mt-6 rounded-md border border-line p-5 sm:p-6 ${activeDraft ? 'bg-surface-muted/55' : 'bg-surface'}`}
           id="todo-detail-checklist"
         >
         <ol className="divide-y divide-line">
@@ -345,7 +349,7 @@ export function TodoDetailPage() {
                 <>
                   <label className="sr-only" htmlFor={`edit-item-${item.id}`}>하위 항목 {index + 1}</label>
                   <input
-                    className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-[15px] text-[#111111] outline-accent"
+                    className="min-w-0 flex-1 rounded-lg bg-surface px-3 py-2 text-[15px] text-ink outline-accent"
                     id={`edit-item-${item.id}`}
                     onChange={(event) => updateDraftItem(item.id, { title: event.target.value })}
                     type="text"
@@ -381,8 +385,8 @@ export function TodoDetailPage() {
                   </button>
                 </>
               ) : (
-                <label className="min-w-0 flex-1 cursor-pointer text-[15px] !text-[#111111]" htmlFor={`check-item-${item.id}`}>
-                  <span className={todo.isCompleted || item.completed ? 'checklist-highlight' : ''}>{item.title}</span>
+                <label className="min-w-0 flex-1 cursor-pointer text-[15px] !text-ink" htmlFor={`check-item-${item.id}`}>
+                  <span className={todo.isCompleted || item.completed ? `checklist-highlight ${markerTone}` : ''}>{item.title}</span>
                 </label>
               )}
             </li>
@@ -396,7 +400,7 @@ export function TodoDetailPage() {
           <form className="flex flex-wrap gap-2 pt-4" onSubmit={handleAddChecklistItem}>
             <label className="sr-only" htmlFor="new-checklist-item">하위 체크리스트 항목</label>
             <input
-              className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-sm text-ink outline-accent"
+              className="min-w-0 flex-1 rounded-lg bg-surface px-3 py-2 text-sm text-ink outline-accent"
               id="new-checklist-item"
               onChange={(event) => setNewItemTitle(event.target.value)}
               placeholder="하위 항목 추가"
@@ -404,7 +408,7 @@ export function TodoDetailPage() {
               type="text"
               value={newItemTitle}
             />
-            <button className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft" type="submit">추가</button>
+            <button className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft" type="submit">추가</button>
           </form>
         )}
         </section>
@@ -426,7 +430,7 @@ export function TodoDetailPage() {
             </button>
           )}
           <button
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
             disabled={isSaving}
             onClick={() => { void handleEditButton() }}
             type="button"
@@ -449,7 +453,7 @@ export function TodoDetailPage() {
           <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               aria-describedby={repositoryRefreshError ? 'repository-refresh-error' : repositoryRefreshMessage ? 'repository-refresh-status' : undefined}
-              className="rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-default disabled:opacity-50"
+              className="rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-default disabled:opacity-50"
               disabled={isSaving || isRepositoryRefreshing || todo.isCompleted || !todo.repository || todo.checklist.length === 0}
               onClick={() => { void handleRepositoryRefresh() }}
               title={!todo.repository ? '레포를 먼저 연결해 주세요.' : todo.checklist.length === 0 ? '확인할 하위 목록이 없어요.' : undefined}
@@ -459,7 +463,7 @@ export function TodoDetailPage() {
             </button>
             <button
               aria-pressed={todo.isCompleted}
-              className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${todo.isCompleted ? 'border border-line bg-white text-ink hover:bg-accent-soft' : 'bg-ink text-white hover:bg-accent'}`}
+              className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${todo.isCompleted ? 'border border-line bg-surface text-ink hover:bg-accent-soft' : 'bg-ink text-on-solid hover:bg-accent'}`}
               disabled={isSaving || isRepositoryRefreshing}
               onClick={() => runTodoAction(() => toggleTodoCompleted(todo.id))}
               type="button"
@@ -485,7 +489,7 @@ export function TodoDetailPage() {
           {!isRepositoryRefreshing && (
             <div className="mt-3 flex justify-end">
               <button
-                className="rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
                 onClick={() => {
                   setRepositoryRefreshMessage('')
                   setRepositoryRefreshError('')

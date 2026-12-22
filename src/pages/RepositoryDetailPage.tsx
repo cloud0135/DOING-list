@@ -41,7 +41,7 @@ export function RepositoryDetailPage() {
       </h1>
       <p className="mt-2 text-sm text-muted">이 업무에 연결할 GitHub 리포지터리를 관리합니다.</p>
 
-      <section aria-labelledby="linked-repository-heading" className="mt-8 rounded-md border border-line bg-white p-5 sm:p-6">
+      <section aria-labelledby="linked-repository-heading" className="mt-8 rounded-md border border-line bg-surface p-5 sm:p-6">
         <h2 className="text-base font-semibold text-ink" id="linked-repository-heading">현재 연결</h2>
         {todo.repository ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">

@@ -48,13 +48,13 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-[calc(100dvh-4rem)] place-items-center py-10 sm:py-14">
-      <section className="w-full max-w-[420px] rounded-md border border-line bg-white px-6 py-7 sm:p-8" aria-labelledby="login-heading">
+      <section className="w-full max-w-[420px] rounded-md border border-line bg-surface px-6 py-7 sm:p-8" aria-labelledby="login-heading">
         <h1 className="text-center text-2xl font-semibold tracking-[-0.04em] text-ink" id="login-heading">GitHub 계정으로 시작하기</h1>
         <p className="mt-3 text-center text-sm leading-6 text-muted">
           Todo와 리포지터리를 연결하려면 GitHub 인증이 필요합니다.
         </p>
         <button
-          className="mt-7 w-full rounded-md bg-accent px-4 py-3 text-sm font-semibold text-white active:translate-y-px disabled:cursor-wait disabled:opacity-70"
+          className="mt-7 w-full rounded-md bg-accent px-4 py-3 text-sm font-semibold text-on-solid active:translate-y-px disabled:cursor-wait disabled:opacity-70"
           disabled={isLoading || pendingAction !== null}
           onClick={() => void startGitHubAuth('login')}
           type="button"
@@ -62,7 +62,7 @@ export function LoginPage() {
           {pendingAction === 'login' ? 'GitHub로 이동 중…' : 'GitHub로 로그인'}
         </button>
         <button
-          className="mt-3 w-full rounded-md border border-line bg-white px-4 py-3 text-sm font-semibold text-ink hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-70"
+          className="mt-3 w-full rounded-md border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-70"
           disabled={isLoading || pendingAction !== null}
           onClick={() => void startGitHubAuth('signup')}
           type="button"

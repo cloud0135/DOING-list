@@ -64,7 +64,7 @@ export function TodoCreatePage() {
       <h1 className="mt-8 text-2xl font-semibold tracking-[-0.04em] text-ink sm:text-3xl">Todo 추가</h1>
 
       <form className="mt-6 space-y-5" noValidate onSubmit={handleSubmit}>
-        <section className="rounded-md border border-line bg-white p-5 sm:p-6">
+        <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
           <label className="block text-sm font-semibold text-ink" htmlFor="new-todo-title">프로젝트 이름</label>
           <input
             aria-describedby={titleError ? 'new-todo-title-error' : undefined}
@@ -91,7 +91,7 @@ export function TodoCreatePage() {
 
           {repository ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex max-w-full rounded-md border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink">
+              <span className="inline-flex max-w-full rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink">
                 <span className="truncate">{repository.owner}/{repository.name}</span>
               </span>
               {repository.url && (
@@ -148,7 +148,7 @@ export function TodoCreatePage() {
           <p className="mt-2 text-xs text-muted">마감일은 선택 항목이에요.</p>
         </section>
 
-        <section className="rounded-md border border-line bg-white p-5 sm:p-6">
+        <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-ink">하위 체크리스트</h2>
           {checklist.length > 0 && (
             <ol className="mt-4 space-y-3">
@@ -189,7 +189,7 @@ export function TodoCreatePage() {
 
         <div className="flex justify-end gap-2 pt-2">
           <Link className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink hover:bg-accent-soft" to="/">취소</Link>
-          <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:cursor-wait disabled:opacity-60" disabled={isSubmitting} type="submit">
+          <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-on-solid hover:bg-accent disabled:cursor-wait disabled:opacity-60" disabled={isSubmitting} type="submit">
             {isSubmitting ? '저장 중…' : 'Todo 추가 완료'}
           </button>
         </div>

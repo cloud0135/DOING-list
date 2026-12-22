@@ -11,8 +11,8 @@ type RepositoryAnalysisModalProps = {
 }
 
 const initialProgress = '저장소 최상위의 Markdown을 읽고 있어요.'
-const secondaryButton = 'rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft disabled:opacity-60'
-const primaryButton = 'rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-accent disabled:opacity-60'
+const secondaryButton = 'rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft disabled:opacity-60'
+const primaryButton = 'rounded-md bg-ink px-4 py-2 text-sm font-semibold text-on-solid hover:bg-accent disabled:opacity-60'
 
 export function RepositoryAnalysisModal({ repository, onClose, onApply }: RepositoryAnalysisModalProps) {
   const [attempt, setAttempt] = useState(0)

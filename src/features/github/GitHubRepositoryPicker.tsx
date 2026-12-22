@@ -105,7 +105,7 @@ export function GitHubRepositoryPicker({
   }
 
   return (
-    <section aria-labelledby="repository-list-heading" className="mt-6 rounded-md border border-line bg-white p-5 sm:p-6">
+    <section aria-labelledby="repository-list-heading" className="mt-6 rounded-md border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-ink" id="repository-list-heading">내 공개 리포지터리</h2>
@@ -123,7 +123,7 @@ export function GitHubRepositoryPicker({
       ) : !user ? (
         <div className="mt-6 rounded-xl bg-surface-muted p-5">
           <p className="text-sm text-ink">공개 리포지터리를 불러오려면 GitHub 로그인이 필요해요.</p>
-          <Link className="mt-4 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white" to="/login">
+          <Link className="mt-4 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-solid" to="/login">
             GitHub로 로그인
           </Link>
         </div>
@@ -131,7 +131,7 @@ export function GitHubRepositoryPicker({
         <div className="mt-6 rounded-xl bg-surface-muted p-5">
           <p className="text-sm text-ink">GitHub 접근 정보를 확인할 수 없어요. 계정을 다시 연결해 주세요.</p>
           <button
-            className="mt-4 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70"
+            className="mt-4 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-solid disabled:cursor-wait disabled:opacity-70"
             disabled={isReconnecting}
             onClick={() => { void reconnectGitHub() }}
             type="button"
@@ -163,7 +163,7 @@ export function GitHubRepositoryPicker({
               <p className="text-sm text-ink">{repositoryErrorMessage(error)}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
-                  className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                  className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
                   onClick={() => {
                     setReconnectError(null)
                     setReloadKey((current) => current + 1)
@@ -174,7 +174,7 @@ export function GitHubRepositoryPicker({
                 </button>
                 {(error.code === 'unauthorized' || error.code === 'forbidden') && (
                   <button
-                    className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70"
+                    className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-solid disabled:cursor-wait disabled:opacity-70"
                     disabled={isReconnecting}
                     onClick={() => { void reconnectGitHub() }}
                     type="button"

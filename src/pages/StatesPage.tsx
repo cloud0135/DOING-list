@@ -10,7 +10,7 @@ type StatePanelProps = {
 
 function StatePanel({ children, description, id, title }: StatePanelProps) {
   return (
-    <section className="rounded-md border border-line bg-white p-5" id={id}>
+    <section className="rounded-md border border-line bg-surface p-5" id={id}>
       <h2 className="text-base font-semibold">{title}</h2>
       <p className="mt-1 text-sm text-muted">{description}</p>
       <div className="mt-5 rounded-md border border-line bg-surface-muted/55 p-5">{children}</div>

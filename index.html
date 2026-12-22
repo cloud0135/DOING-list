@@ -7,6 +7,14 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#4c535a" />
+    <script>
+      try {
+        const saved = localStorage.getItem('doing-list:theme:v1')
+        const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      } catch { /* Use the default theme when storage is unavailable. */ }
+    </script>
     <meta name="description" content="GitHub 저장소와 함께 관리하는 할 일 목록" />
     <title>DOING-list</title>
   </head>

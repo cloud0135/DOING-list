@@ -1,73 +1,14 @@
-import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { DailyMemo } from '../components/DailyMemo'
 import { GitHubContributionCalendar } from '../components/GitHubContributionCalendar'
 import { SewingButtonCheckbox } from '../components/SewingButtonCheckbox'
 import { useAuth } from '../features/auth/authContext'
 import { useTodos } from '../features/todos/todoContext'
 import { compareDeadlines, compareTitles, dDayLabel, getProgress, isDeadlineOverdue, isTodoComplete, localDateKey } from '../features/todos/todoData'
+import { markerToneForTodo } from '../features/todos/markerTone'
 
 type SortBy = 'deadline' | 'name'
-type MemoSaveStatus = 'idle' | 'saved' | 'error'
-
-const DAILY_MEMO_STORAGE_PREFIX = 'doing-list:daily-memo:v1'
-
-function loadDailyMemo(storageKey: string) {
-  try {
-    return window.localStorage.getItem(storageKey) ?? ''
-  } catch {
-    return ''
-  }
-}
-
-function DailyMemo({ storageKey }: { storageKey: string }) {
-  const [memo, setMemo] = useState(() => loadDailyMemo(storageKey))
-  const [savedMemo, setSavedMemo] = useState(memo)
-  const [saveStatus, setSaveStatus] = useState<MemoSaveStatus>('idle')
-  const isDirty = memo !== savedMemo
-
-  function handleSave(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    try {
-      window.localStorage.setItem(storageKey, memo)
-      setSavedMemo(memo)
-      setSaveStatus('saved')
-    } catch {
-      setSaveStatus('error')
-    }
-  }
-
-  return (
-    <section aria-label="오늘 메모" className="border-b border-line bg-white px-3 py-4 sm:px-4">
-      <form onSubmit={handleSave}>
-        <label className="sr-only" htmlFor="daily-memo">오늘 메모</label>
-        <textarea
-          className="h-32 w-full resize-y rounded-md border border-line bg-white px-3 py-3 text-sm leading-6 text-ink outline-none transition-colors placeholder:text-muted focus:border-accent sm:h-36"
-          id="daily-memo"
-          onChange={(event) => {
-            setMemo(event.target.value)
-            setSaveStatus('idle')
-          }}
-          placeholder="오늘 메모"
-          value={memo}
-        />
-        <div className="mt-3 flex items-center justify-between gap-4">
-          <p aria-live="polite" className={`text-xs ${saveStatus === 'error' ? 'text-ink' : 'text-muted'}`}>
-            {saveStatus === 'saved' && !isDirty ? '저장됨' : saveStatus === 'error' ? '저장하지 못했어요.' : isDirty ? '저장 전' : ''}
-          </p>
-          <button
-            className="shrink-0 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent active:translate-y-px disabled:cursor-default disabled:bg-line disabled:text-muted"
-            disabled={!isDirty}
-            type="submit"
-          >
-            저장
-          </button>
-        </div>
-      </form>
-    </section>
-  )
-}
 
 export function HomePage() {
   const { user } = useAuth()
@@ -76,13 +17,24 @@ export function HomePage() {
   const [slideIndex, setSlideIndex] = useState(0)
   const [expandedTodoIds, setExpandedTodoIds] = useState<string[]>([])
   const pointerStartX = useRef<number | null>(null)
-  const todayKey = localDateKey()
+  const [todayKey, setTodayKey] = useState(() => localDateKey())
+
+  useEffect(() => {
+    const updateToday = () => setTodayKey(localDateKey())
+    const timer = window.setInterval(updateToday, 60_000)
+    document.addEventListener('visibilitychange', updateToday)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', updateToday)
+    }
+  }, [])
+
   const todayLabel = new Intl.DateTimeFormat('ko-KR', {
     month: 'long',
     day: 'numeric',
     weekday: 'long',
-  }).format(new Date())
-  const memoStorageKey = `${DAILY_MEMO_STORAGE_PREFIX}:${user?.id ?? 'guest'}:${todayKey}`
+  }).format(new Date(`${todayKey}T12:00:00`))
+  const memoOwnerId = user?.id ?? 'guest'
 
   const deadlineItems = todos
     .filter((todo) => !isTodoComplete(todo) && todo.dueDate !== null && !isDeadlineOverdue(todo, todayKey))
@@ -114,7 +66,7 @@ export function HomePage() {
 
   return (
     <div className="pb-6 lg:pb-8">
-      <section aria-labelledby="deadline-summary-heading" className="border-b border-line bg-white px-3 py-3 sm:px-4">
+      <section aria-labelledby="deadline-summary-heading" className="border-b border-line bg-surface px-3 py-3 sm:px-4">
         <time className="mb-2 block text-xs font-medium text-muted" dateTime={todayKey}>오늘 {todayLabel}</time>
         <div className="flex items-center gap-3 sm:gap-5">
           <h1 className="shrink-0 text-sm font-semibold text-ink" id="deadline-summary-heading">마감 일정({deadlineItems.length})</h1>
@@ -178,7 +130,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <DailyMemo key={memoStorageKey} storageKey={memoStorageKey} />
+      <DailyMemo accountCreatedAt={user?.created_at} key={`${memoOwnerId}:${todayKey}`} ownerId={memoOwnerId} todayKey={todayKey} />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-0">
         <section aria-labelledby="todo-list-heading" className="lg:pr-12">
@@ -187,7 +139,7 @@ export function HomePage() {
             <label className="flex items-center gap-1 justify-self-center text-xs font-medium text-ink sm:gap-2 sm:text-sm" htmlFor="todo-sort">
               정렬
               <select
-                className="rounded-md border border-line bg-white px-2 py-1.5 text-xs text-ink sm:px-3 sm:py-2 sm:text-sm"
+                className="rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink sm:px-3 sm:py-2 sm:text-sm"
                 id="todo-sort"
                 onChange={(event) => setSortBy(event.target.value as SortBy)}
                 value={sortBy}
@@ -198,7 +150,7 @@ export function HomePage() {
             </label>
             <Link
               aria-label="Todo 추가"
-              className="flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-white text-2xl leading-none text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px"
+              className="flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-2xl leading-none text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px"
               to="/todos/new"
             >
               +
@@ -210,9 +162,10 @@ export function HomePage() {
               const progress = getProgress(todo)
               const isExpanded = expandedTodoIds.includes(todo.id)
               const isOverdue = isDeadlineOverdue(todo, todayKey)
+              const markerTone = markerToneForTodo(todo.id)
 
               return (
-                <li className={`overflow-hidden transition-colors hover:bg-accent-soft/45 ${todo.isCompleted || isOverdue ? 'bg-surface-muted/65' : 'bg-white'}`} key={todo.id}>
+                <li className={`overflow-hidden transition-colors hover:bg-accent-soft/45 ${todo.isCompleted || isOverdue ? 'bg-surface-muted/65' : 'bg-surface'}`} key={todo.id}>
                   <div className="relative">
                     <Link
                       aria-label={`${todo.title} 상세 페이지 보기`}
@@ -235,7 +188,9 @@ export function HomePage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                            <p className={`min-w-0 font-medium ${todo.isCompleted ? 'text-muted line-through' : 'text-ink'}`}>{todo.title}</p>
+                            <p className="min-w-0 font-medium text-ink">
+                              <span className={todo.isCompleted ? `checklist-highlight ${markerTone}` : ''}>{todo.title}</span>
+                            </p>
                             {todo.dueDate ? (
                               <time className={`shrink-0 text-base font-bold ${isOverdue ? 'text-muted' : 'text-accent'}`} dateTime={todo.dueDate}>
                                 {dDayLabel(todo.dueDate)}
@@ -299,10 +254,10 @@ export function HomePage() {
                                 todoId={todo.id}
                               />
                               <label
-                                className="min-w-0 cursor-pointer !text-[#111111]"
+                                className="min-w-0 cursor-pointer !text-ink"
                                 htmlFor={`home-check-${todo.id}-${item.id}`}
                               >
-                                <span className={todo.isCompleted || item.completed ? 'checklist-highlight' : ''}>{item.title}</span>
+                                <span className={todo.isCompleted || item.completed ? `checklist-highlight ${markerTone}` : ''}>{item.title}</span>
                               </label>
                             </li>
                           ))}

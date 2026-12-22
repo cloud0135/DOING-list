@@ -8,10 +8,10 @@ type AppShellProps = {
 }
 
 const navClassName = ({ isActive }: { isActive: boolean }) =>
-  `border-b px-2 py-3 text-sm font-medium transition ${
+  `nav-ink-ring relative inline-flex min-h-11 items-center justify-center whitespace-nowrap px-2.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-3 sm:text-sm ${
     isActive
-      ? 'border-accent text-ink'
-      : 'border-transparent text-muted hover:border-line hover:text-ink'
+      ? 'text-ink'
+      : 'text-muted hover:text-ink'
   }`
 
 export function AppShell({ children }: AppShellProps) {
@@ -48,17 +48,20 @@ export function AppShell({ children }: AppShellProps) {
           {!isLoginPage && (
             <nav aria-label="주요 메뉴" className="order-3 flex w-full gap-1 sm:order-2 sm:w-auto">
               <NavLink className={navClassName} end to="/">
-                Todo
+                <span>Todo</span>
               </NavLink>
               <NavLink className={navClassName} to="/repositories">
-                GitHub 리포지터리 관리
+                <span>GitHub 리포지터리 관리</span>
+              </NavLink>
+              <NavLink className={navClassName} to="/settings">
+                <span>설정</span>
               </NavLink>
             </nav>
           )}
 
           {isLoginPage ? (
             <Link
-              className="order-2 rounded-md border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
+              className="order-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
               to="/"
             >
               홈 화면
@@ -67,7 +70,7 @@ export function AppShell({ children }: AppShellProps) {
             <div className="order-2 flex items-center gap-2 sm:order-3">
               <span className="hidden max-w-32 truncate text-sm text-muted sm:inline" title={displayName}>{displayName}</span>
               <button
-                className="rounded-md border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-60"
+                className="rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-60"
                 disabled={isSigningOut}
                 onClick={() => void handleSignOut()}
                 type="button"
@@ -79,7 +82,7 @@ export function AppShell({ children }: AppShellProps) {
             <span className="order-2 px-3 py-2 text-sm text-muted sm:order-3">로그인 확인 중…</span>
           ) : (
             <Link
-              className="order-2 rounded-md border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
+              className="order-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
               to="/login"
             >
               GitHub 로그인

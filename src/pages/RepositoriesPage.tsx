@@ -11,7 +11,7 @@ export function RepositoriesPage() {
 
       <ul className="mt-8 divide-y divide-line border-y border-line">
         {todos.map((todo) => (
-          <li className="overflow-hidden bg-white" key={todo.id}>
+          <li className="overflow-hidden bg-surface" key={todo.id}>
             <Link
               className="flex items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-accent-soft/40"
               to={`/repositories/${todo.id}`}
