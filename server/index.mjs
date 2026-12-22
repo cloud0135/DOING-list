@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { createApiRouter } from './api-routes.mjs'
 
 const port = Number(process.env.PORT ?? 8787)
 const githubApiBaseUrl = 'https://api.github.com'
@@ -379,12 +380,10 @@ async function handleAnalysis(request, response) {
   response.end()
 }
 
-function routeApiRequest(request, response, pathname) {
-  if (request.method === 'POST' && pathname === '/api/repositories/analyze') {
-    return handleAnalysis(request, response)
-  }
-  return json(response, 404, { message: '요청한 API를 찾지 못했어요.' })
-}
+const routeApiRequest = createApiRouter(
+  { 'POST /api/repositories/analyze': handleAnalysis },
+  (response) => json(response, 404, { message: '요청한 API를 찾지 못했어요.' }),
+)
 
 function routeRequest(request, response) {
   const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
