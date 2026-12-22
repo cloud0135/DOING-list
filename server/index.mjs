@@ -379,11 +379,29 @@ async function handleAnalysis(request, response) {
   response.end()
 }
 
-const server = createServer(async (request, response) => {
-  if (request.method === 'POST' && request.url === '/api/repositories/analyze') return handleAnalysis(request, response)
+function routeApiRequest(request, response, pathname) {
+  if (request.method === 'POST' && pathname === '/api/repositories/analyze') {
+    return handleAnalysis(request, response)
+  }
   return json(response, 404, { message: '요청한 API를 찾지 못했어요.' })
-})
+}
 
-server.listen(port, () => {
-  console.log(`DOING-list analysis API listening on http://localhost:${port}`)
+function routeRequest(request, response) {
+  const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+
+  if (request.method === 'GET' && pathname === '/healthz') {
+    return json(response, 200, { ok: true })
+  }
+
+  if (pathname.startsWith('/api/')) {
+    return routeApiRequest(request, response, pathname)
+  }
+
+  return json(response, 404, { message: '요청한 API를 찾지 못했어요.' })
+}
+
+const server = createServer(routeRequest)
+
+server.listen(port, '0.0.0.0', () => {
+  console.log(`DOING-list analysis API listening on 0.0.0.0:${port}`)
 })
