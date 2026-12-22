@@ -1,5 +1,7 @@
 import { createServer } from 'node:http'
+import { extname } from 'node:path'
 import { createApiRouter } from './api-routes.mjs'
+import { serveStaticFile } from './static-files.mjs'
 
 const port = Number(process.env.PORT ?? 8787)
 const githubApiBaseUrl = 'https://api.github.com'
@@ -385,18 +387,37 @@ const routeApiRequest = createApiRouter(
   (response) => json(response, 404, { message: '요청한 API를 찾지 못했어요.' }),
 )
 
-function routeRequest(request, response) {
+async function routeRequest(request, response) {
   const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
 
   if (request.method === 'GET' && pathname === '/healthz') {
     return json(response, 200, { ok: true })
   }
 
-  if (pathname.startsWith('/api/')) {
+  if (pathname === '/api' || pathname.startsWith('/api/')) {
     return routeApiRequest(request, response, pathname)
   }
 
-  return json(response, 404, { message: '요청한 API를 찾지 못했어요.' })
+  try {
+    if (await serveStaticFile(request, response, pathname)) return
+  } catch (error) {
+    console.error('Failed to serve a static file:', error)
+    return json(response, 500, { message: '파일을 제공하지 못했어요.' })
+  }
+
+  const acceptsHtml = request.headers.accept?.includes('text/html')
+  const isPageRequest = (request.method === 'GET' || request.method === 'HEAD')
+    && acceptsHtml && !extname(pathname) && !pathname.startsWith('/assets/')
+  if (isPageRequest) {
+    try {
+      if (await serveStaticFile(request, response, '/index.html')) return
+    } catch (error) {
+      console.error('Failed to serve the SPA entry point:', error)
+      return json(response, 500, { message: '페이지를 제공하지 못했어요.' })
+    }
+  }
+
+  return json(response, 404, { message: '요청한 파일을 찾지 못했어요.' })
 }
 
 const server = createServer(routeRequest)
