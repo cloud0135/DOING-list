@@ -4,8 +4,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SewingButtonCheckbox } from '../components/SewingButtonCheckbox'
 import { TrashIcon } from '../components/TrashIcon'
 import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
-import { checkRepositoryProgress } from '../features/github/repositoryAnalysisApi'
-import { useRepositoryAnalysis } from '../features/github/repositoryAnalysisContext'
 import { useTodos } from '../features/todos/todoContext'
 import { dDayLabel, getProgress } from '../features/todos/todoData'
 import { markerToneForTodo } from '../features/todos/markerTone'
@@ -19,7 +17,6 @@ export function TodoDetailPage() {
   const { todoId } = useParams()
   const navigate = useNavigate()
   const { todos, syncStatus, updateTodo, deleteTodo, toggleTodoCompleted, toggleChecklistItem, setRepository } = useTodos()
-  const { startRepositoryAnalysis } = useRepositoryAnalysis()
   const [draft, setDraft] = useState<EditDraft | null>(null)
   const [newItemTitle, setNewItemTitle] = useState('')
   const [editError, setEditError] = useState('')
@@ -27,9 +24,6 @@ export function TodoDetailPage() {
   const [isRepositoryUpdating, setIsRepositoryUpdating] = useState(false)
   const [isChecklistExpanded, setIsChecklistExpanded] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
-  const [isRepositoryRefreshing, setIsRepositoryRefreshing] = useState(false)
-  const [repositoryRefreshMessage, setRepositoryRefreshMessage] = useState('')
-  const [repositoryRefreshError, setRepositoryRefreshError] = useState('')
   const foundTodo = todos.find((item) => item.id === todoId)
 
   if (!foundTodo && (syncStatus === 'loading' || syncStatus === 'migrating')) {
@@ -42,11 +36,6 @@ export function TodoDetailPage() {
   const activeDraft = draft?.todoId === todo.id ? draft : null
   const visibleTodo = activeDraft ? { ...todo, ...activeDraft } : todo
   const progress = getProgress(visibleTodo)
-  const repositoryRefreshPanelTitle = isRepositoryRefreshing
-    ? `${todo.repository?.name ?? '레포'} 갱신 중`
-    : repositoryRefreshError
-      ? `${todo.repository?.name ?? '레포'} 갱신 오류`
-      : `${todo.repository?.name ?? '레포'} 갱신 종료`
 
   function updateDraft(changes: Partial<TodoChanges>) {
     setDraft((current) => current?.todoId === todo.id ? { ...current, ...changes } : current)
@@ -156,52 +145,12 @@ export function TodoDetailPage() {
     navigate('/')
   }
 
-  async function handleRepositoryRefresh() {
-    if (!todo.repository || todo.checklist.length === 0 || isRepositoryRefreshing) return
-
-    setIsRepositoryRefreshing(true)
-    setRepositoryRefreshMessage('레포 파일을 확인하고 있어요.')
-    setRepositoryRefreshError('')
-    try {
-      const result = await checkRepositoryProgress(
-        todo.repository,
-        todo.checklist.map(({ id, title }) => ({ id, title })),
-        new AbortController().signal,
-      )
-      const completedIds = new Set(result.completedItemIds)
-      const newlyCompleted = todo.checklist.filter((item) => !item.completed && completedIds.has(item.id)).length
-
-      if (newlyCompleted > 0) {
-        await updateTodo(todo.id, {
-          title: todo.title,
-          dueDate: todo.dueDate,
-          checklist: todo.checklist.map((item) => completedIds.has(item.id) ? { ...item, completed: true } : item),
-        })
-      }
-
-      if (result.matched === 0) {
-        setRepositoryRefreshMessage('체크리스트와 연결할 파일을 찾지 못했어요.')
-      } else if (newlyCompleted === 0) {
-        setRepositoryRefreshMessage(`${result.matched}단계의 연결 파일을 확인했지만 새로 완료된 단계는 없어요.`)
-      } else {
-        const unmatchedMessage = result.unmatched > 0 ? ` ${result.unmatched}단계는 연결 파일을 찾지 못했어요.` : ''
-        setRepositoryRefreshMessage(`${newlyCompleted}단계를 자동 완료했어요.${unmatchedMessage}`)
-      }
-    } catch (error) {
-      setRepositoryRefreshMessage('')
-      setRepositoryRefreshError(error instanceof Error ? error.message : '레포 진행 상태를 확인하지 못했어요.')
-    } finally {
-      setIsRepositoryRefreshing(false)
-    }
-  }
-
   async function connectRepository(repository: Repository) {
     setIsRepositoryUpdating(true)
     setEditError('')
     try {
       await setRepository(todo.id, repository)
       setIsRepositoryPickerOpen(false)
-      startRepositoryAnalysis(todo.id, repository)
     } catch {
       setEditError('리포지터리 연결 정보를 저장하지 못했어요. 다시 시도해 주세요.')
     } finally {
@@ -452,19 +401,9 @@ export function TodoDetailPage() {
           </button>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <button
-              aria-describedby={repositoryRefreshError ? 'repository-refresh-error' : repositoryRefreshMessage ? 'repository-refresh-status' : undefined}
-              className="rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-default disabled:opacity-50"
-              disabled={isSaving || isRepositoryRefreshing || todo.isCompleted || !todo.repository || todo.checklist.length === 0}
-              onClick={() => { void handleRepositoryRefresh() }}
-              title={!todo.repository ? '레포를 먼저 연결해 주세요.' : todo.checklist.length === 0 ? '확인할 하위 목록이 없어요.' : undefined}
-              type="button"
-            >
-              {isRepositoryRefreshing ? '확인 중…' : '레포 새로고침'}
-            </button>
-            <button
               aria-pressed={todo.isCompleted}
               className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${todo.isCompleted ? 'border border-line bg-surface text-ink hover:bg-accent-soft' : 'bg-ink text-on-solid hover:bg-accent'}`}
-              disabled={isSaving || isRepositoryRefreshing}
+              disabled={isSaving}
               onClick={() => runTodoAction(() => toggleTodoCompleted(todo.id))}
               type="button"
             >
@@ -472,35 +411,6 @@ export function TodoDetailPage() {
             </button>
           </div>
         </div>
-      )}
-      {(repositoryRefreshMessage || repositoryRefreshError) && (
-        <aside
-          aria-label="레포 갱신 상태"
-          className="fixed bottom-4 right-4 z-50 w-[min(360px,calc(100vw-2rem))] rounded-md border border-line bg-paper p-4"
-        >
-          <p className="text-sm font-semibold text-ink">{repositoryRefreshPanelTitle}</p>
-          <p
-            className={`mt-1 text-sm ${repositoryRefreshError ? 'font-medium text-accent' : 'text-muted'}`}
-            id={repositoryRefreshError ? 'repository-refresh-error' : 'repository-refresh-status'}
-            role={repositoryRefreshError ? 'alert' : 'status'}
-          >
-            {repositoryRefreshError || repositoryRefreshMessage}
-          </p>
-          {!isRepositoryRefreshing && (
-            <div className="mt-3 flex justify-end">
-              <button
-                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
-                onClick={() => {
-                  setRepositoryRefreshMessage('')
-                  setRepositoryRefreshError('')
-                }}
-                type="button"
-              >
-                닫기
-              </button>
-            </div>
-          )}
-        </aside>
       )}
     </div>
   )

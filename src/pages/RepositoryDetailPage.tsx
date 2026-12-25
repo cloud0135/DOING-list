@@ -25,7 +25,6 @@ export function RepositoryDetailPage() {
     setActionError('')
     try {
       await setRepository(activeTodo.id, repository)
-      if (repository) startRepositoryAnalysis(activeTodo.id, repository)
     } catch {
       setActionError('리포지터리 연결 정보를 저장하지 못했어요. 다시 시도해 주세요.')
     } finally {
@@ -68,7 +67,7 @@ export function RepositoryDetailPage() {
                 onClick={() => { if (todo.repository) startRepositoryAnalysis(todo.id, todo.repository) }}
                 type="button"
               >
-                Markdown 분석
+                AI 분석 시작
               </button>
               <button
                 className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"

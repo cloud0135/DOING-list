@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
-import { useRepositoryAnalysis } from '../features/github/repositoryAnalysisContext'
 import { useTodos } from '../features/todos/todoContext'
 import type { Repository } from '../features/todos/todoData'
 
@@ -10,7 +9,6 @@ type DraftItem = { key: number; title: string }
 
 export function TodoCreatePage() {
   const { addTodo } = useTodos()
-  const { startRepositoryAnalysis } = useRepositoryAnalysis()
   const navigate = useNavigate()
   const nextItemKey = useRef(1)
   const titleInputRef = useRef<HTMLInputElement>(null)
@@ -45,7 +43,6 @@ export function TodoCreatePage() {
         checklistTitles: checklist.map((item) => item.title.trim()).filter(Boolean),
         repository,
       })
-      if (repository) startRepositoryAnalysis(id, repository)
       navigate(`/todos/${id}`)
     } catch {
       setSubmitError('Todo를 저장하지 못했어요. 다시 시도해 주세요.')
