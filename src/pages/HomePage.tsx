@@ -64,20 +64,22 @@ export function HomePage() {
 
   return (
     <div className="pb-6 lg:pb-8">
-      <section aria-label="오늘과 마감 일정" className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] border-b border-line bg-paper py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:py-5">
-        <div className="min-w-0 px-3 sm:px-4">
-          <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-muted sm:text-[10px]">Year / Month / Day</p>
-          <time aria-label={todayLabel} className="block text-ink" dateTime={todayKey}>
-            <span aria-hidden="true" className="block whitespace-nowrap font-sans text-[clamp(1.6rem,4vw,2.8rem)] font-black leading-none tracking-[-0.085em] tabular-nums">
+      <section aria-label="오늘과 마감 일정" className="relative grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] border-b border-line bg-paper py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:py-5">
+        <div className="min-w-0 self-end px-3 sm:px-4">
+          <p className="absolute -top-[0.6em] left-3 bg-paper px-1 text-[9px] font-bold uppercase tracking-[0.16em] text-muted sm:left-4 sm:text-[10px]">Year / Month / Day</p>
+          <time aria-label={todayLabel} className="flex items-baseline gap-x-1 text-ink sm:gap-x-2" dateTime={todayKey}>
+            <span aria-hidden="true" className="whitespace-nowrap font-sans text-[clamp(1.6rem,4vw,2.8rem)] font-black leading-none tracking-[-0.085em] tabular-nums">
               {todayKey.replaceAll('-', '')}
             </span>
-            <span aria-hidden="true" className="mt-2 block text-xs font-bold sm:text-sm">{weekdayLabel}</span>
+            <span aria-hidden="true" className="shrink-0 whitespace-nowrap text-xs font-bold sm:text-sm">{weekdayLabel}</span>
           </time>
         </div>
 
         <div className="min-w-0 border-l border-line px-3 sm:px-5" aria-labelledby="deadline-summary-heading">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="truncate text-xs font-semibold text-ink sm:text-sm" id="deadline-summary-heading">마감 일정 ({deadlineItems.length})</h1>
+            <h1 aria-live="polite" className="truncate text-xs font-semibold text-ink sm:text-sm" id="deadline-summary-heading" title={deadlineItems[activeSlide]?.title}>
+              {deadlineItems[activeSlide]?.title ?? '마감 일정 없음'}
+            </h1>
             {deadlineItems.length > 1 && (
               <div className="flex shrink-0 items-center gap-1">
                 <button aria-label="이전 마감 일정" className="rounded-sm px-1 text-lg leading-none text-ink hover:bg-accent-soft disabled:opacity-30" disabled={activeSlide === 0} onClick={() => setSlideIndex(activeSlide - 1)} type="button">‹</button>
@@ -89,7 +91,7 @@ export function HomePage() {
           {deadlineItems.length > 0 ? (
             <div
               aria-label="마감 일정 슬라이드"
-              className="mt-2 cursor-grab overflow-hidden select-none touch-pan-y active:cursor-grabbing"
+              className="cursor-grab overflow-hidden select-none touch-pan-y active:cursor-grabbing"
               onPointerCancel={() => { pointerStartX.current = null }}
               onPointerDown={(event) => {
                 pointerStartX.current = event.clientX
@@ -100,10 +102,8 @@ export function HomePage() {
               <div className="flex transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
                 {deadlineItems.map((todo, index) => (
                   <div aria-hidden={index !== activeSlide} className="w-full shrink-0" key={todo.id}>
-                    <span className="block truncate text-xs font-medium text-muted sm:text-sm" title={todo.title}>{todo.title}</span>
-                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <div className="flex items-baseline">
                       <span className="text-2xl font-black leading-none tracking-tight text-accent sm:text-3xl">{dDayLabel(todo.dueDate!)}</span>
-                      <time className="text-[10px] text-muted sm:text-xs" dateTime={todo.dueDate!}>{todo.dueDate!.replaceAll('-', '.')}</time>
                     </div>
                   </div>
                 ))}
