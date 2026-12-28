@@ -2,7 +2,7 @@ create table public.todos (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   title text not null,
-  is_completed boolean not null default false,
+  is_completed boolean not null default fal  gcloud config get-value projectse,
   deadline date,
   github_repository_id bigint,
   github_repository_name text,
