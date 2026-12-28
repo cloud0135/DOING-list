@@ -29,11 +29,9 @@ export function HomePage() {
     }
   }, [])
 
-  const todayLabel = new Intl.DateTimeFormat('ko-KR', {
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  }).format(new Date(`${todayKey}T12:00:00`))
+  const todayDate = new Date(`${todayKey}T12:00:00`)
+  const todayLabel = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'full' }).format(todayDate)
+  const weekdayLabel = new Intl.DateTimeFormat('ko-KR', { weekday: 'long' }).format(todayDate)
   const memoOwnerId = user?.id ?? 'guest'
 
   const deadlineItems = todos
@@ -66,69 +64,53 @@ export function HomePage() {
 
   return (
     <div className="pb-6 lg:pb-8">
-      <section aria-labelledby="deadline-summary-heading" className="border-b border-line bg-surface px-3 py-3 sm:px-4">
-        <time className="mb-2 block text-xs font-medium text-muted" dateTime={todayKey}>오늘 {todayLabel}</time>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <h1 className="shrink-0 text-sm font-semibold text-ink" id="deadline-summary-heading">마감 일정({deadlineItems.length})</h1>
-          <div className="h-7 w-px shrink-0 bg-line" aria-hidden="true" />
+      <section aria-label="오늘과 마감 일정" className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] border-b border-line bg-paper py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:py-5">
+        <div className="min-w-0 px-3 sm:px-4">
+          <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-muted sm:text-[10px]">Year / Month / Day</p>
+          <time aria-label={todayLabel} className="block text-ink" dateTime={todayKey}>
+            <span aria-hidden="true" className="block whitespace-nowrap font-sans text-[clamp(1.6rem,4vw,2.8rem)] font-black leading-none tracking-[-0.085em] tabular-nums">
+              {todayKey.replaceAll('-', '')}
+            </span>
+            <span aria-hidden="true" className="mt-2 block text-xs font-bold sm:text-sm">{weekdayLabel}</span>
+          </time>
+        </div>
 
-          {deadlineItems.length > 0 ? (
-            <>
-              <button
-                aria-label="이전 마감 일정"
-                className="shrink-0 rounded-sm px-1.5 py-1 text-xl leading-none text-ink hover:bg-accent-soft disabled:cursor-default disabled:opacity-30"
-                disabled={activeSlide === 0}
-                onClick={() => setSlideIndex(activeSlide - 1)}
-                type="button"
-              >
-                ‹
-              </button>
-              <div
-                aria-label="마감 일정 슬라이드"
-                className="min-w-0 flex-1 cursor-grab overflow-hidden select-none touch-pan-y active:cursor-grabbing"
-                onPointerCancel={() => { pointerStartX.current = null }}
-                onPointerDown={(event) => {
-                  pointerStartX.current = event.clientX
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                }}
-                onPointerUp={(event) => handleSwipeEnd(event.clientX)}
-              >
-                <div
-                  className="flex transition-transform duration-300 ease-out motion-reduce:transition-none"
-                  style={{ transform: `translateX(-${activeSlide * 100}%)` }}
-                >
-                  {deadlineItems.map((todo, index) => (
-                    <div
-                      aria-hidden={index !== activeSlide}
-                      className="flex w-full shrink-0 items-center justify-between gap-3"
-                      key={todo.id}
-                    >
-                      <span className="truncate text-sm font-medium text-ink">{todo.title}</span>
-                      <span className="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
-                        <span className="text-base font-bold text-accent">{dDayLabel(todo.dueDate!)}</span>
-                        <time className="text-xs font-medium text-muted" dateTime={todo.dueDate!}>
-                          {todo.dueDate!.replaceAll('-', '.')}
-                        </time>
-                      </span>
-                    </div>
-                  ))}
-                </div>
+        <div className="min-w-0 border-l border-line px-3 sm:px-5" aria-labelledby="deadline-summary-heading">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="truncate text-xs font-semibold text-ink sm:text-sm" id="deadline-summary-heading">마감 일정 ({deadlineItems.length})</h1>
+            {deadlineItems.length > 1 && (
+              <div className="flex shrink-0 items-center gap-1">
+                <button aria-label="이전 마감 일정" className="rounded-sm px-1 text-lg leading-none text-ink hover:bg-accent-soft disabled:opacity-30" disabled={activeSlide === 0} onClick={() => setSlideIndex(activeSlide - 1)} type="button">‹</button>
+                <span aria-live="polite" className="text-[10px] tabular-nums text-muted">{activeSlide + 1}/{deadlineItems.length}</span>
+                <button aria-label="다음 마감 일정" className="rounded-sm px-1 text-lg leading-none text-ink hover:bg-accent-soft disabled:opacity-30" disabled={activeSlide === deadlineItems.length - 1} onClick={() => setSlideIndex(activeSlide + 1)} type="button">›</button>
               </div>
-              <button
-                aria-label="다음 마감 일정"
-                className="shrink-0 rounded-sm px-1.5 py-1 text-xl leading-none text-ink hover:bg-accent-soft disabled:cursor-default disabled:opacity-30"
-                disabled={activeSlide === deadlineItems.length - 1}
-                onClick={() => setSlideIndex(activeSlide + 1)}
-                type="button"
-              >
-                ›
-              </button>
-              <span aria-live="polite" className="hidden shrink-0 text-xs text-muted sm:inline">
-                {activeSlide + 1}/{deadlineItems.length}
-              </span>
-            </>
+            )}
+          </div>
+          {deadlineItems.length > 0 ? (
+            <div
+              aria-label="마감 일정 슬라이드"
+              className="mt-2 cursor-grab overflow-hidden select-none touch-pan-y active:cursor-grabbing"
+              onPointerCancel={() => { pointerStartX.current = null }}
+              onPointerDown={(event) => {
+                pointerStartX.current = event.clientX
+                event.currentTarget.setPointerCapture(event.pointerId)
+              }}
+              onPointerUp={(event) => handleSwipeEnd(event.clientX)}
+            >
+              <div className="flex transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
+                {deadlineItems.map((todo, index) => (
+                  <div aria-hidden={index !== activeSlide} className="w-full shrink-0" key={todo.id}>
+                    <span className="block truncate text-xs font-medium text-muted sm:text-sm" title={todo.title}>{todo.title}</span>
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-2xl font-black leading-none tracking-tight text-accent sm:text-3xl">{dDayLabel(todo.dueDate!)}</span>
+                      <time className="text-[10px] text-muted sm:text-xs" dateTime={todo.dueDate!}>{todo.dueDate!.replaceAll('-', '.')}</time>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : (
-            <p className="min-w-0 flex-1 text-sm text-muted">예정된 마감 일정이 없어요.</p>
+            <p className="mt-3 text-xs leading-5 text-muted sm:text-sm">예정된 마감 일정이 없어요.</p>
           )}
         </div>
       </section>
