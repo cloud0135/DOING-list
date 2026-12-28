@@ -20,6 +20,7 @@ export default defineConfig({
         short_name: 'DOING',
         description: 'GitHub 저장소와 함께 관리하는 할 일 목록',
         lang: 'ko-KR',
+        id: '/',
         start_url: '/',
         scope: '/',
         display: 'standalone',

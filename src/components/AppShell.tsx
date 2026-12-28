@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext'
+import { PwaInstallCard } from './PwaInstallCard'
 
 type AppShellProps = {
   children: ReactNode
@@ -120,6 +121,8 @@ export function AppShell({ children }: AppShellProps) {
         )}
 
         <div className="flex-1">{children}</div>
+
+        <PwaInstallCard />
 
       </div>
     </main>

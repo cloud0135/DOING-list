@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSettings } from '../features/settings/settingsContext'
 import type { ThemePreference } from '../features/settings/settingsContext'
-import { PwaInstallCard } from '../components/PwaInstallCard'
 
 const themeOptions: { value: ThemePreference; label: string }[] = [
   { value: 'light', label: '라이트' },
@@ -189,7 +188,6 @@ export function SettingsPage() {
           시작일을 포함해 입력한 간격으로 마감일까지 알립니다. Android 브라우저가 지원하면 알림을 확인할 때까지 알림창에 유지합니다. iOS는 시스템 정책에 따라 일반 알림으로 표시될 수 있으며, 앱을 완전히 닫은 상태의 서버 Push는 아직 지원하지 않습니다.
         </p>
       </section>
-      <PwaInstallCard />
     </div>
   )
 }
