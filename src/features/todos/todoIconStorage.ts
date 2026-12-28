@@ -4,7 +4,7 @@ export function loadTodoIconSlots(): Record<string, number> {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(TODO_ICON_SLOTS_KEY) ?? '{}')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-    return Object.fromEntries(Object.entries(value).filter(([, slot]) => Number.isInteger(slot) && Number(slot) >= 1 && Number(slot) <= 6))
+    return Object.fromEntries(Object.entries(value).filter(([, slot]) => Number.isInteger(slot) && Number(slot) >= 1 && Number(slot) <= 11))
   } catch {
     return {}
   }

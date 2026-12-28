@@ -32,7 +32,7 @@ export function PlannerCheckbox({ checked, id, label, onChange, isTodoToggle = f
           <path d="M4.5 12.5 9.5 17.5 19.5 7" />
         </svg>
       ) : (
-        <span aria-hidden="true" className="size-5 rounded-[3px] border-[2.5px] border-button-outline" />
+        <span aria-hidden="true" className="size-6 rounded-[2px] border border-dashed border-line" />
       )}
     </span>
   )

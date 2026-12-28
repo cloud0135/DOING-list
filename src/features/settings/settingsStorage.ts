@@ -1,7 +1,6 @@
-import type { PalettePreference, ReminderSettings, ThemePreference } from './settingsContext'
+import type { ReminderSettings, ThemePreference } from './settingsContext'
 
 const THEME_KEY = 'doing-list:theme:v1'
-const PALETTE_KEY = 'doing-list:palette:v1'
 const REMINDER_PREFIX = 'doing-list:reminder:v1:'
 
 export const defaultReminder: ReminderSettings = {
@@ -29,15 +28,6 @@ export function loadTheme(): ThemePreference {
 
 export function saveTheme(theme: ThemePreference) {
   write(THEME_KEY, theme)
-}
-
-export function loadPalette(): PalettePreference {
-  const value = read(PALETTE_KEY)
-  return value === 'rose' || value === 'lemon' || value === 'mint' || value === 'sky' || value === 'lilac' ? value : 'original'
-}
-
-export function savePalette(palette: PalettePreference) {
-  write(PALETTE_KEY, palette)
 }
 
 export function reminderStorageKey(ownerId: string) {

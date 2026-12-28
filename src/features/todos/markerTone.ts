@@ -1,6 +1,14 @@
-const tones = ['rose', 'lemon', 'mint', 'sky', 'lilac'] as const
+const tones = ['peach', 'butter', 'mint', 'sky', 'lavender'] as const
+
+function toneIndex(todoId: string) {
+  const hash = [...todoId].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 0)
+  return hash % tones.length
+}
 
 export function markerToneForTodo(todoId: string) {
-  const hash = [...todoId].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 0)
-  return `marker-${tones[hash % tones.length]}`
+  return `marker-${tones[toneIndex(todoId)]}`
+}
+
+export function progressToneForTodo(todoId: string) {
+  return `progress-${tones[(toneIndex(todoId) + 2) % tones.length]}`
 }

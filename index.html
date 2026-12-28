@@ -13,7 +13,6 @@
         const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-        document.documentElement.dataset.palette = localStorage.getItem('doing-list:palette:v1') || 'original'
       } catch { /* Use the default theme when storage is unavailable. */ }
     </script>
     <meta name="description" content="GitHub 저장소와 함께 관리하는 할 일 목록" />

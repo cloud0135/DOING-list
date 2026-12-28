@@ -1,20 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useSettings } from '../features/settings/settingsContext'
-import type { PalettePreference, ThemePreference } from '../features/settings/settingsContext'
+import type { ThemePreference } from '../features/settings/settingsContext'
 
 const themeOptions: { value: ThemePreference; label: string }[] = [
   { value: 'light', label: '라이트' },
   { value: 'dark', label: '다크' },
   { value: 'system', label: '시스템' },
-]
-
-const paletteOptions: { value: PalettePreference; label: string; color: string }[] = [
-  { value: 'original', label: '기본', color: '#7f878f' },
-  { value: 'rose', label: '로즈', color: '#b65d69' },
-  { value: 'lemon', label: '레몬', color: '#d5b762' },
-  { value: 'mint', label: '민트', color: '#76b795' },
-  { value: 'sky', label: '스카이', color: '#78b8d2' },
-  { value: 'lilac', label: '라일락', color: '#ab8bd1' },
 ]
 
 function notificationPermission(): NotificationPermission | 'unsupported' {
@@ -68,7 +59,7 @@ function DayCountInput({ id, value, min, max, suffix, onChange }: {
 }
 
 export function SettingsPage() {
-  const { theme, setTheme, palette, setPalette, reminder, setReminder } = useSettings()
+  const { theme, setTheme, reminder, setReminder } = useSettings()
   const [permission, setPermission] = useState(notificationPermission)
   const [permissionMessage, setPermissionMessage] = useState('')
 
@@ -126,27 +117,6 @@ export function SettingsPage() {
               onClick={() => setTheme(option.value)}
               type="button"
             >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="palette-heading" className="border-t border-line py-7">
-        <div className="mb-5">
-          <h2 className="text-base font-bold text-ink" id="palette-heading">색상 팔레트</h2>
-          <p className="mt-1 text-sm leading-6 text-muted">마우스를 올렸을 때의 색과 그림자, Todo 동그라미, 완료 형광펜에 적용돼요. 기본은 기존 색을 유지합니다.</p>
-        </div>
-        <div aria-label="색상 팔레트 선택" className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group">
-          {paletteOptions.map((option) => (
-            <button
-              aria-pressed={palette === option.value}
-              className={`palette-hover flex items-center gap-2 rounded-md border px-3 py-3 text-sm font-semibold text-ink ${palette === option.value ? 'border-ink bg-accent-soft' : 'border-line bg-surface hover:border-accent hover:bg-accent-soft'}`}
-              key={option.value}
-              onClick={() => setPalette(option.value)}
-              type="button"
-            >
-              <span aria-hidden="true" className="size-5 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: option.color }} />
               {option.label}
             </button>
           ))}

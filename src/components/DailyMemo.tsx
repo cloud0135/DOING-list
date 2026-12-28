@@ -53,7 +53,7 @@ export function DailyMemo({ accountCreatedAt, ownerId, todayKey }: DailyMemoProp
     <section aria-label="오늘 메모" className="relative border-b border-line bg-surface px-3 py-3 sm:px-4">
       <label className="sr-only" htmlFor="daily-memo">오늘 메모</label>
       <textarea
-        className="memo-writing-surface block h-20 w-full resize-y border-0 bg-transparent py-0 pr-12 text-sm leading-8 text-ink outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent sm:h-24"
+        className="block h-20 w-full resize-y border-0 bg-transparent py-0 pr-12 text-sm leading-6 text-ink outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent sm:h-24"
         id="daily-memo"
         onBlur={() => saveMemo(memo)}
         onChange={(event) => {
@@ -65,7 +65,7 @@ export function DailyMemo({ accountCreatedAt, ownerId, todayKey }: DailyMemoProp
       />
       <button
         aria-label="메모 기록 달력 열기"
-        className="palette-hover absolute right-3 top-3 flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink hover:border-accent hover:bg-accent-soft sm:right-4"
+        className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink hover:border-accent hover:bg-accent-soft sm:right-4"
         onClick={openCalendar}
         ref={openButtonRef}
         title="메모 기록 보기"

@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useAuth } from '../auth/authContext'
 import { SettingsContext } from './settingsContext'
-import type { PalettePreference, ReminderSettings, ThemePreference } from './settingsContext'
-import { loadPalette, loadReminder, loadTheme, savePalette, saveReminder, saveTheme } from './settingsStorage'
+import type { ReminderSettings, ThemePreference } from './settingsContext'
+import { loadReminder, loadTheme, saveReminder, saveTheme } from './settingsStorage'
 import { ReminderRunner } from './ReminderRunner'
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const ownerId = user?.id ?? 'guest'
   const [theme, setTheme] = useState<ThemePreference>(loadTheme)
-  const [palette, setPalette] = useState<PalettePreference>(loadPalette)
   const [reminderState, setReminderState] = useState(() => ({ ownerId, value: loadReminder(ownerId) }))
   const reminder = reminderState.ownerId === ownerId ? reminderState.value : loadReminder(ownerId)
 
@@ -28,18 +27,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return () => media.removeEventListener('change', applyTheme)
   }, [theme])
 
-  useEffect(() => {
-    savePalette(palette)
-    document.documentElement.dataset.palette = palette
-  }, [palette])
-
   function setReminder(value: ReminderSettings) {
     setReminderState({ ownerId, value })
     saveReminder(ownerId, value)
   }
 
   return (
-    <SettingsContext.Provider value={{ theme, setTheme, palette, setPalette, reminder, setReminder }}>
+    <SettingsContext.Provider value={{ theme, setTheme, reminder, setReminder }}>
       <ReminderRunner />
       {children}
     </SettingsContext.Provider>

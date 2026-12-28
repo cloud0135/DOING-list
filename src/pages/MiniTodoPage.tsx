@@ -1,7 +1,7 @@
 import { Link, Navigate } from 'react-router-dom'
 import { useTodos } from '../features/todos/todoContext'
 import { getProgress, isTodoComplete } from '../features/todos/todoData'
-import { markerToneForTodo } from '../features/todos/markerTone'
+import { markerToneForTodo, progressToneForTodo } from '../features/todos/markerTone'
 
 export function MiniTodoPage() {
   const { todos, toggleChecklistItem, toggleTodoCompleted } = useTodos()
@@ -29,7 +29,7 @@ export function MiniTodoPage() {
             const progress = getProgress(todo)
             const markerTone = markerToneForTodo(todo.id)
             return (
-              <li className="rounded-md border border-line bg-surface p-3" key={todo.id}>
+              <li className={`todo-pastel-hover ${markerTone} rounded-md border border-line bg-surface p-3`} key={todo.id}>
                 <div className="flex items-start gap-2.5">
                   <input
                     aria-label={`${todo.title} 완료`}
@@ -42,8 +42,8 @@ export function MiniTodoPage() {
                     <Link className="block wrap-break-word text-sm font-semibold text-ink hover:text-accent" to={`/todos/${todo.id}`}>
                       {todo.title}
                     </Link>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-label={`${todo.title} 진행률`} role="progressbar" aria-valuemax={100} aria-valuemin={0} aria-valuenow={progress.percent}>
-                      <div className="h-full rounded-full bg-accent" style={{ width: `${progress.percent}%` }} />
+                    <div className="mt-2 h-2 overflow-hidden border-b border-line" aria-label={`${todo.title} 진행률`} role="progressbar" aria-valuemax={100} aria-valuemin={0} aria-valuenow={progress.percent}>
+                      <div className={`progress-marker h-full ${progressToneForTodo(todo.id)}`} style={{ width: `${progress.percent}%` }} />
                     </div>
                     {todo.checklist.length > 0 && (
                       <ul className="mt-2 space-y-1.5 border-t border-line pt-2">

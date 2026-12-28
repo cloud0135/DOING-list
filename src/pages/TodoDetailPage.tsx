@@ -2,12 +2,13 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PlannerCheckbox } from '../components/PlannerCheckbox'
+import { TodoCategoryIcon } from '../components/TodoCategoryIcon'
 import { TodoIconPicker } from '../components/TodoIconPicker'
 import { TrashIcon } from '../components/TrashIcon'
 import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
 import { useTodos } from '../features/todos/todoContext'
 import { dDayLabel, getProgress } from '../features/todos/todoData'
-import { markerToneForTodo } from '../features/todos/markerTone'
+import { markerToneForTodo, progressToneForTodo } from '../features/todos/markerTone'
 import { loadTodoIconSlots, saveTodoIconSlots } from '../features/todos/todoIconStorage'
 import type { ChecklistItem, Repository, TodoChanges } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
@@ -178,11 +179,11 @@ export function TodoDetailPage() {
         <div className="flex items-start gap-3">
           <button
             aria-label={`${todo.title} 아이콘 선택`}
-            className="palette-hover flex size-10 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-button-outline bg-paper text-sm font-bold text-accent hover:bg-accent-soft"
+            className={`flex size-10 shrink-0 items-center justify-center rounded-md text-sm font-bold text-accent ${iconSlots[todo.id] ? 'border-0 bg-transparent' : 'border border-dashed border-line bg-paper hover:bg-accent-soft'}`}
             onClick={() => setIsIconPickerOpen(true)}
             type="button"
           >
-            {iconSlots[todo.id] ? String(iconSlots[todo.id]).padStart(2, '0') : '+'}
+            <TodoCategoryIcon className="size-9" slot={iconSlots[todo.id] ?? null} />
           </button>
 
           <div className="min-w-0 flex-1">
@@ -258,10 +259,10 @@ export function TodoDetailPage() {
             aria-valuemax={100}
             aria-valuemin={0}
             aria-valuenow={progress.percent}
-            className="h-3.5 w-full overflow-hidden rounded-full bg-line"
+            className="h-3.5 w-full overflow-hidden border-b border-line"
             role="progressbar"
           >
-            <div className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none" style={{ width: `${progress.percent}%` }} />
+            <div className={`progress-marker h-full transition-[width] motion-reduce:transition-none ${progressToneForTodo(todo.id)}`} style={{ width: `${progress.percent}%` }} />
           </div>
         </div>
 
@@ -435,7 +436,6 @@ export function TodoDetailPage() {
             setEditError('')
           }}
           selectedSlot={iconSlots[todo.id] ?? null}
-          todoTitle={todo.title}
         />
       )}
     </div>
