@@ -66,10 +66,16 @@ function repositoryUrl(repository, suffix) {
 }
 
 async function githubRequest(url, signal, accept = 'application/vnd.github+json') {
-  const response = await fetch(url, {
-    headers: { Accept: accept, 'User-Agent': 'DOING-list-repository-analyzer' },
-    signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
-  })
+  let response
+  try {
+    response = await fetch(url, {
+      headers: { Accept: accept, 'User-Agent': 'DOING-list-repository-analyzer' },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
+    })
+  } catch (error) {
+    if (signal.aborted) throw error
+    throw new Error('GitHub에 연결하지 못했어요. 분석 서버의 네트워크 연결을 확인해 주세요.', { cause: error })
+  }
   if (!response.ok) {
     await response.body?.cancel()
     throw new Error(`GitHub 저장소를 불러오지 못했어요. (${response.status})`)
@@ -151,25 +157,40 @@ async function requestGeminiJson({ instruction, input, schema, task }, signal) {
   const apiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY
   if (!apiKey) throw new Error('GEMINI_API_KEY 환경변수가 설정되지 않았어요.')
 
-  const response = await fetch(geminiApiUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-      'Api-Revision': '2026-05-20',
-    },
-    body: JSON.stringify({
-      model: process.env.GEMINI_MODEL ?? 'gemini-3.6-flash',
-      store: false,
-      system_instruction: instruction,
-      input,
-      generation_config: { thinking_level: 'low', max_output_tokens: 4_096 },
-      response_format: { type: 'text', mime_type: 'application/json', schema },
-    }),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
-  })
+  let response
+  try {
+    response = await fetch(geminiApiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+        'Api-Revision': '2026-05-20',
+      },
+      body: JSON.stringify({
+        model: process.env.GEMINI_MODEL ?? 'gemini-3.6-flash',
+        store: false,
+        system_instruction: instruction,
+        input,
+        generation_config: { thinking_level: 'low', max_output_tokens: 4_096 },
+        response_format: { type: 'text', mime_type: 'application/json', schema },
+      }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
+    })
+  } catch (error) {
+    if (signal.aborted) throw error
+    if (error.name === 'TimeoutError' || error.cause?.name === 'TimeoutError') {
+      throw new Error('Gemini 응답이 지연되어 시간이 초과됐어요. 잠시 후 다시 시도해 주세요.', { cause: error })
+    }
+    throw new Error('Gemini에 연결하지 못했어요. 분석 서버의 네트워크 연결을 확인해 주세요.', { cause: error })
+  }
   if (!response.ok) {
     await response.body?.cancel()
+    if (response.status === 503) {
+      throw new Error('Gemini 모델에 요청이 몰려 일시적으로 처리할 수 없어요. 잠시 후 다시 시도해 주세요. (503)')
+    }
+    if (response.status === 402) {
+      throw new Error('Gemini API가 결제 또는 크레딧 문제로 요청을 거절했어요. Google AI Studio에서 이 API 키의 프로젝트 결제 상태를 확인해 주세요. (402)')
+    }
     throw new Error(`${task} 요청이 실패했어요. (${response.status}) 잠시 후 다시 시도해 주세요.`)
   }
 

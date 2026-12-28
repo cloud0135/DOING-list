@@ -104,8 +104,11 @@ export function HomePage() {
                       key={todo.id}
                     >
                       <span className="truncate text-sm font-medium text-ink">{todo.title}</span>
-                      <span className="shrink-0 text-base font-bold text-accent">
-                        {dDayLabel(todo.dueDate!)}
+                      <span className="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
+                        <span className="text-base font-bold text-accent">{dDayLabel(todo.dueDate!)}</span>
+                        <time className="text-xs font-medium text-muted" dateTime={todo.dueDate!}>
+                          {todo.dueDate!.replaceAll('-', '.')}
+                        </time>
                       </span>
                     </div>
                   ))}
