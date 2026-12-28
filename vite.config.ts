@@ -56,7 +56,7 @@ export default defineConfig({
           },
           {
             name: '미니 Todo',
-            short_name: '미니 모드',
+            short_name: '미니 창',
             description: '작은 창에서 Todo를 확인합니다.',
             url: '/mini',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],

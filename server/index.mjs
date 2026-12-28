@@ -167,7 +167,7 @@ async function requestGeminiJson({ instruction, input, schema, task }, signal) {
         'Api-Revision': '2026-05-20',
       },
       body: JSON.stringify({
-        model: process.env.GEMINI_MODEL ?? 'gemini-3.6-flash',
+        model: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
         store: false,
         system_instruction: instruction,
         input,

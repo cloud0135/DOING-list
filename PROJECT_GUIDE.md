@@ -208,7 +208,7 @@ VITE_SUPABASE_URL=your-supabase-url
 VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 VITE_REPOSITORY_ANALYSIS_ENDPOINT=/api/repositories/analyze
 GEMINI_API_KEY=your-gemini-api-key
-GEMINI_MODEL=gemini-3.6-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ## 관련 문서

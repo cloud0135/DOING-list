@@ -12,7 +12,7 @@ Todo에 GitHub 공개 저장소를 연결해 진행 중인 개발 작업을 관�
 - 연결한 공개 저장소의 Markdown을 분석해 체크리스트를 제안합니다.
 - 설치 가능한 PWA와 오프라인 앱 셸이 구성되어 있습니다.
 - PWA 설치 안내, 모바일 마감 알림, 알림 클릭 시 Todo 이동을 지원합니다.
-- PC에서는 미니 모드(`/mini`)를 작은 별도 창으로 열 수 있습니다.
+- PC에서는 미니 창(`/mini`)을 별도로 열 수 있습니다.
 - 상단 설정에서 라이트·다크·시스템 테마와 디데이 알림 시작 시점(마감일 며칠 전), 반복 간격(며칠마다), 시·분을 직접 입력할 수 있습니다.
 
 ## 프로젝트 소개
@@ -199,7 +199,7 @@ VITE_SUPABASE_URL=your-supabase-url
 VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 VITE_REPOSITORY_ANALYSIS_ENDPOINT=/api/repositories/analyze
 GEMINI_API_KEY=your-gemini-api-key
-GEMINI_MODEL=gemini-3.6-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 `VITE_` 접두사가 붙은 값은 브라우저 번들에 포함됩니다. Gemini 키는 `GEMINI_API_KEY`로 서버에만 둡니다. 실제 환경변수 파일은 Git에 포함되지 않습니다.
@@ -217,12 +217,12 @@ GEMINI_MODEL=gemini-3.6-flash
 
 분석 서버는 기본적으로 `http://localhost:8787`에서 실행되며, Vite 개발 서버가 `/api` 요청을 이 주소로 전달합니다. 배포 시에는 `server/index.mjs`를 Cloud Run에 함께 배포하고 `GEMINI_API_KEY`를 Secret Manager로 주입합니다.
 
-## PWA 설치, 알림 및 PC 미니 모드
+## PWA 설치, 알림 및 PC 미니 창
 
 - Android/데스크톱 브라우저: 설정의 **설치** 버튼 또는 브라우저 메뉴의 앱 설치를 사용합니다.
 - iOS: Safari의 공유 메뉴에서 **홈 화면에 추가**를 선택합니다.
 - 마감 알림을 클릭하면 알림에 연결된 Todo 상세 화면으로 이동합니다.
-- 상단의 **미니 모드**를 누르면 `/mini` 화면을 작은 팝업 창으로 엽니다.
+- 상단의 **미니 창**을 누르면 `/mini` 화면을 작은 팝업 창으로 엽니다.
 - 앱 설치 후 PWA 바로가기 메뉴에서도 **미니 Todo**를 실행할 수 있습니다.
 - 현재 알림은 앱이 열려 있는 동안 실행되는 로컬 알림입니다. 앱이 완전히 종료된 상태의 서버 Push는 별도 Web Push 서버와 VAPID 설정이 필요합니다.
 
@@ -240,7 +240,7 @@ GEMINI_MODEL=gemini-3.6-flash
 - 공개 저장소 연결, 기여도 조회, Gemini 보고서와 체크리스트 선택 적용을 실제 API로 확인합니다.
 - 모바일에서 PWA 설치와 오프라인 앱 실행을 점검합니다.
 - 알림 권한을 허용한 뒤 알림 클릭이 올바른 Todo로 이동하는지 확인합니다.
-- PC에서 미니 모드를 별도 작은 창으로 열고 체크리스트 변경이 저장되는지 확인합니다.
+- PC에서 미니 창을 별도로 열고 체크리스트 변경이 저장되는지 확인합니다.
 - Cloud Run 배포 후 운영 URL에서 로그인과 분석 API 연결을 다시 확인합니다.
 
 ## Google Cloud Run 배포
@@ -292,7 +292,7 @@ gcloud run deploy doing-list \
   --region asia-northeast3 \
   --port 8080 \
   --allow-unauthenticated \
-  --set-env-vars GEMINI_MODEL=gemini-3.6-flash \
+  --set-env-vars GEMINI_MODEL=gemini-3.5-flash-lite \
   --set-secrets GEMINI_API_KEY=gemini-api-key:1 \
   --min 0 --max 3 --memory 512Mi --cpu 1 --timeout 300
 ```

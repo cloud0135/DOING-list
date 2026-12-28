@@ -91,7 +91,7 @@ export function AppShell({ children }: AppShellProps) {
                 title="작은 Todo 창 열기"
                 type="button"
               >
-                미니 모드
+                미니 창
               </button>
               <button
                 className="rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-button-hover active:translate-y-px disabled:cursor-wait disabled:opacity-60"

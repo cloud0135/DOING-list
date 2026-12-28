@@ -65,7 +65,7 @@ export function PwaInstallCard() {
       {!window.isSecureContext && <p className="mt-4 text-sm text-muted">앱 설치는 배포된 HTTPS 주소 또는 localhost에서 사용할 수 있어요.</p>}
       {isIos && <p className="mt-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm leading-6 text-ink">iPhone/iPad: Safari에서 배포 주소를 열고 <strong>공유 → 홈 화면에 추가</strong>를 선택하세요.</p>}
       {!isIos && !installPrompt && <p className="mt-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm leading-6 text-ink">{isMobile ? 'Android: Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요.' : 'PC: Chrome/Edge 주소창의 설치 아이콘 또는 메뉴의 앱 설치를 선택하세요. 단순 바로가기 만들기와는 달라요.'}</p>}
-      <p className="mt-3 text-xs leading-5 text-muted">미니 모드는 설치한 DOING 앱의 별도 화면이며, 독립된 설치 앱은 아니에요.</p>
+      <p className="mt-3 text-xs leading-5 text-muted">미니 창은 설치한 DOING 앱에서 여는 별도 화면이며, 독립된 설치 앱은 아니에요.</p>
       {message && <p className="mt-3 text-xs font-semibold text-accent" role="status">{message}</p>}
     </section>
   )
