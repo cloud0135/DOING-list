@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
   <title id="title">DOING-list</title>
-  <desc id="description">딸기우유색이 은은하게 번지는 흰 바탕 위의 하늘색 체크와 연노란 별</desc>
+  <desc id="description">살구빛이 은은하게 번지는 흰 바탕 위의 하늘색 체크와 연노란 별</desc>
   <defs>
     <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
     <radialGradient id="blush" gradientUnits="userSpaceOnUse" cx="270" cy="300" r="170">
-      <stop offset="0" stop-color="#ffdfed"/>
-      <stop offset=".4" stop-color="#ffedf5"/>
-      <stop offset=".75" stop-color="#fff9fc"/>
+      <stop offset="0" stop-color="#ffe1c9"/>
+      <stop offset=".4" stop-color="#ffede0"/>
+      <stop offset=".75" stop-color="#fff9f4"/>
       <stop offset="1" stop-color="#fff"/>
     </radialGradient>
     <!-- Keep the dark artwork and remove its original pale background. -->
