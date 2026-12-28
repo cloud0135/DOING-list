@@ -8,14 +8,23 @@ import { useSettings } from './settingsContext'
 const inFlight = new Set<string>()
 const deliveredThisSession = new Set<string>()
 
-async function showReminder(title: string, body: string) {
-  const options = { body, icon: '/pwa-192x192.png', tag: `doing-deadlines-${localDateKey()}` }
+async function showReminder(title: string, body: string, todoId: string) {
+  const options = {
+    body,
+    data: { url: `/todos/${todoId}` },
+    icon: '/pwa-192x192.png',
+    tag: `doing-deadlines-${localDateKey()}`,
+  }
   const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined
   if (registration) {
     await registration.showNotification(title, options)
   } else {
     const notification = new Notification(title, options)
-    notification.onclick = () => { window.focus(); notification.close() }
+    notification.onclick = () => {
+      window.focus()
+      window.location.assign(options.data.url)
+      notification.close()
+    }
   }
 }
 
@@ -56,7 +65,7 @@ export function ReminderRunner() {
           return `${days === 0 ? 'D-Day' : `D-${days}`} · ${todo.title}`
         })
         const extra = eligible.length > 3 ? ` 외 ${eligible.length - 3}개` : ''
-        await showReminder(eligible.length === 1 ? '마감 일정 알림' : `마감 일정 ${eligible.length}개`, `${lines.join('\n')}${extra}`)
+        await showReminder(eligible.length === 1 ? '마감 일정 알림' : `마감 일정 ${eligible.length}개`, `${lines.join('\n')}${extra}`, eligible[0].id)
         eligible.forEach((todo, index) => {
           const key = `${todo.id}:${todo.dueDate}`
           delivered[key] = { lastDate: todayKey }

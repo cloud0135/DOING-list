@@ -20,6 +20,7 @@ export function AppShell({ children }: AppShellProps) {
   const [signOutError, setSignOutError] = useState('')
   const [isSigningOut, setIsSigningOut] = useState(false)
   const isLoginPage = pathname === '/login'
+  const isMiniMode = pathname === '/mini'
 
   const displayName = user
     ? String(user.user_metadata.user_name ?? user.user_metadata.preferred_username ?? user.email ?? '사용자')
@@ -36,6 +37,13 @@ export function AppShell({ children }: AppShellProps) {
       setIsSigningOut(false)
     }
   }
+
+  function openMiniMode() {
+    const miniWindow = window.open('/mini', 'doing-list-mini', 'popup=yes,width=380,height=720,resizable=yes')
+    if (!miniWindow) window.location.assign('/mini')
+  }
+
+  if (isMiniMode) return <main className="min-h-[100dvh] bg-paper text-ink">{children}</main>
 
   return (
     <main className="min-h-[100dvh] bg-canvas text-ink">
@@ -69,6 +77,14 @@ export function AppShell({ children }: AppShellProps) {
           ) : user ? (
             <div className="order-2 flex items-center gap-2 sm:order-3">
               <span className="hidden max-w-32 truncate text-sm text-muted sm:inline" title={displayName}>{displayName}</span>
+              <button
+                className="rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px"
+                onClick={openMiniMode}
+                title="작은 Todo 창 열기"
+                type="button"
+              >
+                미니 모드
+              </button>
               <button
                 className="rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-60"
                 disabled={isSigningOut}

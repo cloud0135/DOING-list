@@ -9,6 +9,7 @@ import { SettingsProvider } from './features/settings/SettingsProvider'
 import { TodoProvider } from './features/todos/TodoProvider'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { MiniTodoPage } from './pages/MiniTodoPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RepositoryDetailPage } from './pages/RepositoryDetailPage'
 import { RepositoriesPage } from './pages/RepositoriesPage'
@@ -29,6 +30,7 @@ function App() {
                 <TodoSyncNotice />
                 <Routes>
                   <Route element={<HomePage />} path="/" />
+                  <Route element={<MiniTodoPage />} path="/mini" />
                   <Route element={<TodoCreatePage />} path="/todos/new" />
                   <Route element={<TodoDetailPage />} path="/todos/:todoId" />
                   <Route element={<LoginPage />} path="/login" />

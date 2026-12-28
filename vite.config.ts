@@ -11,6 +11,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'DOING-list',
@@ -50,27 +53,17 @@ export default defineConfig({
             url: '/todos/new',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
           },
-        ],
-      },
-      workbox: {
-        cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
-        runtimeCaching: [
           {
-            urlPattern: /^https:\/\/hangeul\.pstatic\.net\/.*\.woff2$/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'doing-list-fonts',
-              cacheableResponse: { statuses: [0, 200] },
-              expiration: {
-                maxEntries: 8,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-            },
+            name: '미니 Todo',
+            short_name: '미니 모드',
+            description: '작은 창에서 Todo를 확인합니다.',
+            url: '/mini',
+            icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
           },
         ],
+      },
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       },
     }),
   ],
