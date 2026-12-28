@@ -50,39 +50,35 @@ export function DailyMemo({ accountCreatedAt, ownerId, todayKey }: DailyMemoProp
   }
 
   return (
-    <section aria-label="오늘 메모" className="border-b border-line bg-surface px-3 py-4 sm:px-4">
-      <div className="flex items-start gap-3 sm:gap-4">
-        <button
-          aria-label="메모 기록 달력 열기"
-          className="flex size-10 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink transition-colors hover:border-accent hover:bg-accent-soft"
-          onClick={openCalendar}
-          ref={openButtonRef}
-          title="메모 기록 보기"
-          type="button"
-        >
-          <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24">
-            <path d="M7 3.5h8l3 3V20.5H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" />
-            <path d="M14.5 3.5v4h3.5M8.5 11h6M8.5 14h6M8.5 17h4" />
-          </svg>
-        </button>
-        <div className="min-w-0 flex-1">
-          <label className="sr-only" htmlFor="daily-memo">오늘 메모</label>
-          <textarea
-            className="h-32 w-full resize-y rounded-md border border-line bg-surface px-3 py-3 text-sm leading-6 text-ink outline-none transition-colors placeholder:text-muted focus:border-accent sm:h-36"
-            id="daily-memo"
-            onBlur={() => saveMemo(memo)}
-            onChange={(event) => {
-              setMemo(event.target.value)
-              setSaveStatus('idle')
-            }}
-            placeholder="오늘 메모"
-            value={memo}
-          />
-          <p aria-live="polite" className={`mt-2 text-xs ${saveStatus === 'error' ? 'text-ink' : 'text-muted'}`}>
-            {saveStatus === 'error' ? '저장하지 못했어요. 다시 입력하거나 다른 곳을 눌러 재시도해 주세요.' : isDirty ? '자동 저장 중…' : saveStatus === 'saved' ? '자동 저장됨' : '입력하면 자동 저장돼요.'}
-          </p>
-        </div>
-      </div>
+    <section aria-label="오늘 메모" className="relative border-b border-line bg-surface px-3 py-3 sm:px-4">
+      <label className="sr-only" htmlFor="daily-memo">오늘 메모</label>
+      <textarea
+        className="memo-writing-surface block h-20 w-full resize-y border-0 bg-transparent py-0 pr-12 text-sm leading-8 text-ink outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent sm:h-24"
+        id="daily-memo"
+        onBlur={() => saveMemo(memo)}
+        onChange={(event) => {
+          setMemo(event.target.value)
+          setSaveStatus('idle')
+        }}
+        placeholder="오늘 메모"
+        value={memo}
+      />
+      <button
+        aria-label="메모 기록 달력 열기"
+        className="palette-hover absolute right-3 top-3 flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink hover:border-accent hover:bg-accent-soft sm:right-4"
+        onClick={openCalendar}
+        ref={openButtonRef}
+        title="메모 기록 보기"
+        type="button"
+      >
+        <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24">
+          <rect height="16" rx="2" width="17" x="3.5" y="5" />
+          <path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2M13 14h2M8 17.5h2" />
+        </svg>
+      </button>
+      <p aria-live="polite" className={`mt-1 text-xs ${saveStatus === 'error' ? 'text-ink' : 'text-muted'}`}>
+        {saveStatus === 'error' ? '저장하지 못했어요. 다시 입력하거나 다른 곳을 눌러 재시도해 주세요.' : isDirty ? '자동 저장 중…' : saveStatus === 'saved' ? '자동 저장됨' : '입력하면 자동 저장돼요.'}
+      </p>
       {isCalendarOpen && (
         <MemoCalendarDialog
           earliestMonth={earliestMonth}

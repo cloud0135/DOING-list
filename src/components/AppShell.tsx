@@ -49,7 +49,7 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <main className="min-h-[100dvh] bg-canvas text-ink">
       <div className="mx-auto flex min-h-[100dvh] max-w-[1320px] flex-col bg-paper px-4 sm:px-6 lg:border-x lg:border-line lg:px-10">
-        <header className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 border-b border-line py-2">
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 py-1.5">
           <Link className="inline-flex shrink-0 items-center gap-2 text-lg font-semibold tracking-[-0.04em]" to="/">
             <img
               alt=""

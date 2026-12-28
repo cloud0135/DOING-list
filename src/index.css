@@ -42,34 +42,71 @@
 
 @theme {
   --font-sans: 'NanumSquareNeo', ui-sans-serif, system-ui, sans-serif;
-  --color-canvas: #eef0f2;
+  --color-canvas: #ffffff;
   --color-white: #ffffff;
   --color-surface: #ffffff;
   --color-paper: #ffffff;
-  --color-accent: #4c535a;
-  --color-ink: #272c31;
+  --color-accent: #9f5c67;
+  --color-ink: #302628;
   --color-line: #d5dade;
-  --color-muted: #6b737b;
-  --color-accent-soft: #e9edf0;
-  --color-surface-muted: #f5f6f7;
-  --color-button-outline: #7f878f;
+  --color-muted: #796c6a;
+  --color-accent-soft: #f8e9ed;
+  --color-surface-muted: #ffffff;
+  --color-button-outline: #b3918b;
   --color-on-solid: #ffffff;
-  --color-gel-ink: #ad627d;
+  --color-gel-ink: #b65d69;
+  --palette-shadow-rgb: 159 92 103;
 }
 
 html[data-theme='dark'] {
-  --color-canvas: #171b1f;
-  --color-surface: #292f35;
-  --color-paper: #20252a;
-  --color-accent: #a9b9c6;
-  --color-ink: #e8edf0;
+  --color-canvas: #211a1b;
+  --color-surface: #312628;
+  --color-paper: #2b2224;
+  --color-accent: #e3a8b2;
+  --color-ink: #f7eeee;
   --color-line: #424a51;
-  --color-muted: #a5afb7;
-  --color-accent-soft: #333e47;
-  --color-surface-muted: #262d33;
-  --color-button-outline: #a5afb7;
-  --color-on-solid: #172027;
-  --color-gel-ink: #e7a2bd;
+  --color-muted: #c4b0ae;
+  --color-accent-soft: #49343a;
+  --color-surface-muted: #362a2c;
+  --color-button-outline: #d2a7aa;
+  --color-on-solid: #281c20;
+  --color-gel-ink: #e99ca5;
+  --palette-shadow-rgb: 169 185 198;
+}
+
+html[data-palette='rose'] { --color-accent: #9f5c67; --color-gel-ink: #b65d69; --color-button-outline: #ad6b79; --color-accent-soft: #f7e9ed; --palette-marker-rgb: 238 144 173; --palette-shadow-rgb: 182 93 105; }
+html[data-palette='lemon'] { --color-accent: #8d6d34; --color-gel-ink: #9d7c3d; --color-button-outline: #a08650; --color-accent-soft: #f7f1df; --palette-marker-rgb: 233 205 104; --palette-shadow-rgb: 157 124 61; }
+html[data-palette='mint'] { --color-accent: #497a62; --color-gel-ink: #4f866e; --color-button-outline: #669780; --color-accent-soft: #e8f3eb; --palette-marker-rgb: 143 205 156; --palette-shadow-rgb: 79 134 110; }
+html[data-palette='sky'] { --color-accent: #47788f; --color-gel-ink: #51839a; --color-button-outline: #648fa3; --color-accent-soft: #e7f1f6; --palette-marker-rgb: 126 203 224; --palette-shadow-rgb: 81 131 154; }
+html[data-palette='lilac'] { --color-accent: #7d609c; --color-gel-ink: #876ba7; --color-button-outline: #947eaf; --color-accent-soft: #f1ebf8; --palette-marker-rgb: 190 164 226; --palette-shadow-rgb: 135 107 167; }
+
+html[data-theme='dark'][data-palette='rose'] { --color-accent: #e3a8b2; --color-gel-ink: #e99ca5; --color-button-outline: #d7909d; --color-accent-soft: #42323a; --palette-marker-rgb: 209 100 145; }
+html[data-theme='dark'][data-palette='lemon'] { --color-accent: #dfc47c; --color-gel-ink: #dfc47c; --color-button-outline: #c4aa73; --color-accent-soft: #403b2d; --palette-marker-rgb: 199 167 72; }
+html[data-theme='dark'][data-palette='mint'] { --color-accent: #a1d4b7; --color-gel-ink: #a1d4b7; --color-button-outline: #91bfa7; --color-accent-soft: #2e4037; --palette-marker-rgb: 91 167 116; }
+html[data-theme='dark'][data-palette='sky'] { --color-accent: #a3cfe0; --color-gel-ink: #a3cfe0; --color-button-outline: #92bacb; --color-accent-soft: #2d3e47; --palette-marker-rgb: 86 160 192; }
+html[data-theme='dark'][data-palette='lilac'] { --color-accent: #cdb7e9; --color-gel-ink: #cdb7e9; --color-button-outline: #b8a4d1; --color-accent-soft: #3b3548; --palette-marker-rgb: 150 116 199; }
+
+html[data-palette]:not([data-palette='original']) .checklist-highlight {
+  --marker-rgb: var(--palette-marker-rgb);
+}
+
+.palette-hover {
+  transition: box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.todo-icon-picker::backdrop {
+  background: rgb(48 38 40 / 0.45);
+}
+
+.memo-writing-surface {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--color-line) 0);
+  background-size: 100% 2rem;
+}
+
+@media (hover: hover) {
+  .palette-hover:hover {
+    box-shadow: 0 5px 16px rgb(var(--palette-shadow-rgb) / 0.2);
+  }
 }
 
 :root {

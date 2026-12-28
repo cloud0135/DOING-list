@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { SewingButtonCheckbox } from '../components/SewingButtonCheckbox'
+import { PlannerCheckbox } from '../components/PlannerCheckbox'
+import { TodoIconPicker } from '../components/TodoIconPicker'
 import { TrashIcon } from '../components/TrashIcon'
 import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
 import { useTodos } from '../features/todos/todoContext'
 import { dDayLabel, getProgress } from '../features/todos/todoData'
 import { markerToneForTodo } from '../features/todos/markerTone'
+import { loadTodoIconSlots, saveTodoIconSlots } from '../features/todos/todoIconStorage'
 import type { ChecklistItem, Repository, TodoChanges } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -24,6 +26,8 @@ export function TodoDetailPage() {
   const [isRepositoryUpdating, setIsRepositoryUpdating] = useState(false)
   const [isChecklistExpanded, setIsChecklistExpanded] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [iconSlots, setIconSlots] = useState(loadTodoIconSlots)
+  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false)
   const foundTodo = todos.find((item) => item.id === todoId)
 
   if (!foundTodo && (syncStatus === 'loading' || syncStatus === 'migrating')) {
@@ -172,21 +176,19 @@ export function TodoDetailPage() {
         </button>
 
         <div className="flex items-start gap-3">
-          <SewingButtonCheckbox
-            checked={todo.isCompleted}
-            id={`todo-detail-complete-${todo.id}`}
-            itemIndex={0}
-            label={`${todo.title} ${todo.isCompleted ? '완료 취소' : '완료'}`}
-            onChange={() => runTodoAction(() => toggleTodoCompleted(todo.id))}
-            isTodoToggle
-            size="small"
-            todoId={todo.id}
-          />
+          <button
+            aria-label={`${todo.title} 아이콘 선택`}
+            className="palette-hover flex size-10 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-button-outline bg-paper text-sm font-bold text-accent hover:bg-accent-soft"
+            onClick={() => setIsIconPickerOpen(true)}
+            type="button"
+          >
+            {iconSlots[todo.id] ? String(iconSlots[todo.id]).padStart(2, '0') : '+'}
+          </button>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {activeDraft ? (
-                <label className="min-w-[12rem] flex-1">
+                <label className="min-w-0 flex-1">
                   <span className="sr-only">Todo 제목</span>
                   <input
                     className="w-full rounded-md border border-line bg-surface px-3 py-2 text-base font-semibold text-ink outline-accent"
@@ -212,7 +214,7 @@ export function TodoDetailPage() {
                   />
                 </label>
               ) : todo.dueDate ? (
-                <time className="shrink-0 text-base font-bold text-accent" dateTime={todo.dueDate}>{dDayLabel(todo.dueDate)}</time>
+                <time className="shrink-0 text-base font-bold text-ink" dateTime={todo.dueDate}>{dDayLabel(todo.dueDate)}</time>
               ) : (
                 <span className="shrink-0 text-xs text-muted">마감일 없음</span>
               )}
@@ -238,6 +240,15 @@ export function TodoDetailPage() {
               )}
             </div>
           </div>
+          <PlannerCheckbox
+            checked={todo.isCompleted}
+            id={`todo-detail-complete-${todo.id}`}
+            label={`${todo.title} ${todo.isCompleted ? '완료 취소' : '완료'}`}
+            onChange={() => runTodoAction(() => toggleTodoCompleted(todo.id))}
+            isTodoToggle
+            size="small"
+            todoId={todo.id}
+          />
         </div>
 
         <div className="mt-4">
@@ -283,17 +294,6 @@ export function TodoDetailPage() {
         <ol className="divide-y divide-line">
           {visibleTodo.checklist.map((item, index) => (
             <li className="flex items-center gap-2.5 py-2" key={item.id}>
-              <SewingButtonCheckbox
-                checked={item.completed}
-                id={`check-item-${item.id}`}
-                itemIndex={index}
-                label={`${item.title || `하위 항목 ${index + 1}`} 완료`}
-                onChange={() => activeDraft
-                  ? updateDraftItem(item.id, { completed: !item.completed })
-                  : runTodoAction(() => toggleChecklistItem(todo.id, item.id))}
-                size="small"
-                todoId={todo.id}
-              />
               {activeDraft ? (
                 <>
                   <label className="sr-only" htmlFor={`edit-item-${item.id}`}>하위 항목 {index + 1}</label>
@@ -338,6 +338,16 @@ export function TodoDetailPage() {
                   <span className={todo.isCompleted || item.completed ? `checklist-highlight ${markerTone}` : ''}>{item.title}</span>
                 </label>
               )}
+              <PlannerCheckbox
+                checked={item.completed}
+                id={`check-item-${item.id}`}
+                label={`${item.title || `하위 항목 ${index + 1}`} 완료`}
+                onChange={() => activeDraft
+                  ? updateDraftItem(item.id, { completed: !item.completed })
+                  : runTodoAction(() => toggleChecklistItem(todo.id, item.id))}
+                size="small"
+                todoId={todo.id}
+              />
             </li>
           ))}
         </ol>
@@ -411,6 +421,22 @@ export function TodoDetailPage() {
             </button>
           </div>
         </div>
+      )}
+      {isIconPickerOpen && (
+        <TodoIconPicker
+          onClose={() => setIsIconPickerOpen(false)}
+          onSelect={(slot) => {
+            const next = { ...iconSlots, [todo.id]: slot }
+            if (!saveTodoIconSlots(next)) {
+              setEditError('아이콘 선택을 이 브라우저에 저장하지 못했어요.')
+              return
+            }
+            setIconSlots(next)
+            setEditError('')
+          }}
+          selectedSlot={iconSlots[todo.id] ?? null}
+          todoTitle={todo.title}
+        />
       )}
     </div>
   )

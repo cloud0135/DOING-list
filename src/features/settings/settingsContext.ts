@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 
 export type ThemePreference = 'light' | 'dark' | 'system'
+export type PalettePreference = 'original' | 'rose' | 'lemon' | 'mint' | 'sky' | 'lilac'
 
 export type ReminderSettings = {
   enabled: boolean
@@ -12,6 +13,8 @@ export type ReminderSettings = {
 export type SettingsContextValue = {
   theme: ThemePreference
   setTheme: (theme: ThemePreference) => void
+  palette: PalettePreference
+  setPalette: (palette: PalettePreference) => void
   reminder: ReminderSettings
   setReminder: (reminder: ReminderSettings) => void
 }
