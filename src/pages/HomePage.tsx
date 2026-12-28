@@ -123,9 +123,9 @@ export function HomePage() {
             </h1>
             {deadlineItems.length > 1 && (
               <div className="flex shrink-0 items-center gap-1">
-                <button aria-label="이전 마감 일정" className="rounded-sm px-1 text-lg leading-none text-ink hover:bg-accent-soft disabled:opacity-30" disabled={activeSlide === 0} onClick={() => setSlideIndex(activeSlide - 1)} type="button">‹</button>
+                <button aria-label="이전 마감 일정" className="rounded-sm px-1 text-lg leading-none text-ink hover:bg-button-hover disabled:opacity-30" disabled={activeSlide === 0} onClick={() => setSlideIndex(activeSlide - 1)} type="button">‹</button>
                 <span aria-live="polite" className="text-[10px] tabular-nums text-muted">{activeSlide + 1}/{deadlineItems.length}</span>
-                <button aria-label="다음 마감 일정" className="rounded-sm px-1 text-lg leading-none text-ink hover:bg-accent-soft disabled:opacity-30" disabled={activeSlide === deadlineItems.length - 1} onClick={() => setSlideIndex(activeSlide + 1)} type="button">›</button>
+                <button aria-label="다음 마감 일정" className="rounded-sm px-1 text-lg leading-none text-ink hover:bg-button-hover disabled:opacity-30" disabled={activeSlide === deadlineItems.length - 1} onClick={() => setSlideIndex(activeSlide + 1)} type="button">›</button>
               </div>
             )}
           </div>
@@ -176,7 +176,7 @@ export function HomePage() {
             </label>
             <Link
               aria-label="Todo 추가"
-              className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-xl leading-none text-ink hover:border-accent hover:bg-accent-soft active:translate-y-px"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-xl leading-none text-ink hover:border-accent hover:bg-button-hover active:translate-y-px"
               to="/todos/new"
             >
               +
@@ -202,7 +202,7 @@ export function HomePage() {
                       <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-2 gap-y-1 sm:gap-x-3">
                         <button
                           aria-label={`${todo.title} 아이콘 선택`}
-                          className={`relative z-20 row-span-3 flex size-10 self-start items-center justify-center rounded-md text-sm font-bold text-accent ${iconSlots[todo.id] ? 'border-0 bg-transparent' : 'border border-dashed border-line bg-paper hover:bg-accent-soft'}`}
+                          className={`relative z-20 row-span-3 flex size-10 self-start items-center justify-center rounded-md text-sm font-bold text-accent ${iconSlots[todo.id] ? 'border-0 bg-transparent' : 'todo-icon-placeholder border border-dashed border-line bg-paper hover:bg-button-hover'}`}
                           onClick={() => setIconPickerTodoId(todo.id)}
                           title="아이콘 선택"
                           type="button"
@@ -222,12 +222,11 @@ export function HomePage() {
                         <div className="relative z-20 justify-self-center">
                           <PlannerCheckbox
                             checked={todo.isCompleted}
+                            mark={todo.mark}
                             id={`todo-complete-${todo.id}`}
-                            label={`${todo.title} ${todo.isCompleted ? '완료 취소' : '완료'}`}
+                            label={`${todo.title} 표시 변경`}
                             onChange={() => { void toggleTodoCompleted(todo.id).catch(() => undefined) }}
-                            isTodoToggle
                             size="small"
-                            todoId={todo.id}
                           />
                         </div>
                         <div
@@ -242,7 +241,7 @@ export function HomePage() {
                         </div>
                         <p className="justify-self-center whitespace-nowrap text-[11px] font-medium tabular-nums text-muted">{progress.completed}/{progress.total}</p>
                         <Link
-                          className="relative z-20 inline-flex max-w-full justify-self-start rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-accent hover:bg-accent-soft sm:text-sm"
+                          className="relative z-20 inline-flex max-w-full justify-self-start rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-accent hover:bg-button-hover sm:text-sm"
                           to={`/repositories/${todo.id}`}
                         >
                           <span className="truncate">{todo.repository?.name ?? '레포 연결 전'}</span>
@@ -251,7 +250,7 @@ export function HomePage() {
                           aria-controls={isExpanded ? `todo-checklist-${todo.id}` : undefined}
                           aria-expanded={isExpanded}
                           aria-label={`${todo.title} 하위 체크리스트 ${isExpanded ? '접기' : '펼치기'}`}
-                          className="relative z-20 flex size-8 items-center justify-center justify-self-center rounded-md border border-line bg-surface text-ink hover:border-accent hover:bg-accent-soft"
+                          className="relative z-20 flex size-8 items-center justify-center justify-self-center rounded-md border border-line bg-surface text-ink hover:border-accent hover:bg-button-hover"
                           onClick={() => toggleExpanded(todo.id)}
                           type="button"
                         >
@@ -276,11 +275,11 @@ export function HomePage() {
                               </label>
                               <PlannerCheckbox
                                 checked={item.completed}
+                                mark={item.mark}
                                 id={`home-check-${todo.id}-${item.id}`}
-                                label={`${item.title} 완료`}
+                                label={`${item.title} 표시 변경`}
                                 onChange={() => { void toggleChecklistItem(todo.id, item.id).catch(() => undefined) }}
                                 size="small"
-                                todoId={todo.id}
                               />
                             </li>
                           ))}
@@ -298,7 +297,7 @@ export function HomePage() {
                           type="text"
                           value={newChecklistTitles[todo.id] ?? ''}
                         />
-                        <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-ink hover:bg-accent-soft disabled:opacity-50" disabled={!newChecklistTitles[todo.id]?.trim() || savingChecklistTodoId === todo.id} type="submit">추가</button>
+                        <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-ink hover:bg-button-hover disabled:opacity-50" disabled={!newChecklistTitles[todo.id]?.trim() || savingChecklistTodoId === todo.id} type="submit">추가</button>
                       </form>
                       {checklistError[todo.id] && <p className="mt-1 text-xs text-accent" role="alert">{checklistError[todo.id]}</p>}
                       <Link className="mt-4 inline-block text-xs font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-accent" to={`/todos/${todo.id}`}>

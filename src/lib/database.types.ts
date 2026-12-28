@@ -5,6 +5,7 @@ export type Database = {
     Tables: {
       todo_checklist_items: {
         Row: {
+          completion_mark: 'none' | 'check' | 'cross'
           created_at: string
           id: string
           is_completed: boolean
@@ -14,6 +15,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          completion_mark?: 'none' | 'check' | 'cross'
           created_at?: string
           id?: string
           is_completed?: boolean
@@ -23,6 +25,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          completion_mark?: 'none' | 'check' | 'cross'
           created_at?: string
           id?: string
           is_completed?: boolean
@@ -43,6 +46,7 @@ export type Database = {
       }
       todos: {
         Row: {
+          completion_mark: 'none' | 'check' | 'cross'
           created_at: string
           deadline: string | null
           github_default_branch: string | null
@@ -57,6 +61,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          completion_mark?: 'none' | 'check' | 'cross'
           created_at?: string
           deadline?: string | null
           github_default_branch?: string | null
@@ -71,6 +76,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          completion_mark?: 'none' | 'check' | 'cross'
           created_at?: string
           deadline?: string | null
           github_default_branch?: string | null

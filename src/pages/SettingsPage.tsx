@@ -112,7 +112,7 @@ export function SettingsPage() {
           {themeOptions.map((option) => (
             <button
               aria-pressed={theme === option.value}
-              className={`rounded-md border px-3 py-3 text-sm font-semibold transition-colors ${theme === option.value ? 'border-ink bg-ink text-on-solid' : 'border-line bg-surface text-ink hover:border-accent hover:bg-accent-soft'}`}
+              className={`rounded-md border px-3 py-3 text-sm font-semibold transition-colors ${theme === option.value ? 'border-ink bg-ink text-on-solid' : 'border-line bg-surface text-ink hover:border-accent hover:bg-button-hover'}`}
               key={option.value}
               onClick={() => setTheme(option.value)}
               type="button"

@@ -1,38 +1,38 @@
-import { useTodos } from '../features/todos/todoContext'
+import type { CompletionMark } from '../features/todos/todoData'
 
 type PlannerCheckboxProps = {
   checked: boolean
   id: string
   label: string
+  mark?: CompletionMark
   onChange: () => void
-  isTodoToggle?: boolean
-  size?: 'small' | 'regular'
-  todoId: string
+  size?: 'tiny' | 'small' | 'regular'
 }
 
-export function PlannerCheckbox({ checked, id, label, onChange, isTodoToggle = false, size = 'regular', todoId }: PlannerCheckboxProps) {
-  const { todos } = useTodos()
-  const isTodoCompleted = todos.some((todo) => todo.id === todoId && todo.isCompleted)
-  const displayedChecked = isTodoToggle ? checked : isTodoCompleted || checked
-  const isDisabled = isTodoCompleted && !isTodoToggle
+export function PlannerCheckbox({ checked, id, label, mark, onChange, size = 'regular' }: PlannerCheckboxProps) {
+  const displayedMark = mark ?? (checked ? 'check' : 'none')
+  const tiny = size === 'tiny'
 
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-md text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${size === 'small' ? 'size-9' : 'size-11'}`}>
+    <span className={`relative inline-flex shrink-0 items-center justify-center text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${tiny ? 'size-6' : size === 'small' ? 'size-9' : 'size-11'}`}>
       <input
         aria-label={label}
-        checked={displayedChecked}
-        className="absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-default"
-        disabled={isDisabled}
+        checked={displayedMark === 'check'}
+        className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
         id={id}
         onChange={onChange}
         type="checkbox"
       />
-      {displayedChecked ? (
-        <svg aria-hidden="true" className="size-[34px]" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" viewBox="0 0 24 24">
+      {displayedMark === 'check' ? (
+        <svg aria-hidden="true" className={tiny ? 'size-5' : 'size-[34px]'} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" viewBox="0 0 24 24">
           <path d="M4.5 12.5 9.5 17.5 19.5 7" />
         </svg>
+      ) : displayedMark === 'cross' ? (
+        <svg aria-hidden="true" className={tiny ? 'size-5' : 'size-[34px]'} fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="4" viewBox="0 0 24 24">
+          <path d="M6 6 18 18M18 6 6 18" />
+        </svg>
       ) : (
-        <span aria-hidden="true" className="size-6 rounded-[2px] border border-dashed border-line" />
+        <span aria-hidden="true" className={`${tiny ? 'size-4' : 'size-6'} rounded-[2px] border border-dashed border-line`} />
       )}
     </span>
   )

@@ -93,7 +93,7 @@ export function TodoCreatePage() {
               </span>
               {repository.url && (
                 <a
-                  className="rounded-md px-3 py-2.5 text-sm font-medium text-muted hover:bg-accent-soft hover:text-ink"
+                  className="rounded-md px-3 py-2.5 text-sm font-medium text-muted hover:bg-button-hover hover:text-ink"
                   href={repository.url}
                   rel="noreferrer"
                   target="_blank"
@@ -102,7 +102,7 @@ export function TodoCreatePage() {
                 </a>
               )}
               <button
-                className="rounded-md border border-line px-3 py-2.5 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                className="rounded-md border border-line px-3 py-2.5 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
                 onClick={() => {
                   setRepository(null)
                   setIsRepositoryPickerOpen(true)
@@ -115,7 +115,7 @@ export function TodoCreatePage() {
           ) : (
             <button
               aria-expanded={isRepositoryPickerOpen}
-              className="mt-4 rounded-md border border-line px-4 py-2.5 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+              className="mt-4 rounded-md border border-line px-4 py-2.5 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
               onClick={() => setIsRepositoryPickerOpen((current) => !current)}
               type="button"
             >
@@ -165,7 +165,7 @@ export function TodoCreatePage() {
                   />
                   <button
                     aria-label={`하위 항목 ${index + 1} 삭제`}
-                    className="shrink-0 rounded-lg px-2 py-2 text-xs font-medium text-muted hover:bg-accent-soft hover:text-ink"
+                    className="shrink-0 rounded-lg px-2 py-2 text-xs font-medium text-muted hover:bg-button-hover hover:text-ink"
                     onClick={() => setChecklist((current) => current.filter((entry) => entry.key !== item.key))}
                     type="button"
                   >
@@ -175,7 +175,7 @@ export function TodoCreatePage() {
               ))}
             </ol>
           )}
-          <button className="mt-4 rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft" onClick={addChecklistRow} type="button">
+          <button className="mt-4 rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover" onClick={addChecklistRow} type="button">
             + 하위 항목 추가
           </button>
         </section>
@@ -185,7 +185,7 @@ export function TodoCreatePage() {
         )}
 
         <div className="flex justify-end gap-2 pt-2">
-          <Link className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink hover:bg-accent-soft" to="/">취소</Link>
+          <Link className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink hover:bg-button-hover" to="/">취소</Link>
           <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-on-solid hover:bg-accent disabled:cursor-wait disabled:opacity-60" disabled={isSubmitting} type="submit">
             {isSubmitting ? '저장 중…' : 'Todo 추가 완료'}
           </button>

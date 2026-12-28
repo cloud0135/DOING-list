@@ -1,7 +1,14 @@
+export type CompletionMark = 'none' | 'check' | 'cross'
+
+export function nextCompletionMark(mark: CompletionMark): CompletionMark {
+  return mark === 'none' ? 'check' : mark === 'check' ? 'cross' : 'none'
+}
+
 export type ChecklistItem = {
   id: string
   title: string
   completed: boolean
+  mark?: CompletionMark
 }
 
 export type Repository = {
@@ -18,6 +25,7 @@ export type Todo = {
   id: string
   title: string
   isCompleted: boolean
+  mark?: CompletionMark
   dueDate: string | null
   createdAt: string
   updatedAt: string

@@ -7,14 +7,14 @@ import { TodoIconPicker } from '../components/TodoIconPicker'
 import { TrashIcon } from '../components/TrashIcon'
 import { GitHubRepositoryPicker } from '../features/github/GitHubRepositoryPicker'
 import { useTodos } from '../features/todos/todoContext'
-import { dDayLabel, getProgress } from '../features/todos/todoData'
+import { dDayLabel, getProgress, nextCompletionMark } from '../features/todos/todoData'
 import { markerToneForTodo, progressToneForTodo } from '../features/todos/markerTone'
 import { loadTodoIconSlots, saveTodoIconSlots } from '../features/todos/todoIconStorage'
 import type { ChecklistItem, Repository, TodoChanges } from '../features/todos/todoData'
 import { NotFoundPage } from './NotFoundPage'
 
 type EditDraft = TodoChanges & { todoId: string }
-const moveButtonClass = 'flex size-8 items-center justify-center rounded-lg text-sm font-semibold text-muted hover:bg-accent-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30'
+const moveButtonClass = 'flex size-8 items-center justify-center rounded-lg text-sm font-semibold text-muted hover:bg-button-hover hover:text-ink disabled:pointer-events-none disabled:opacity-30'
 
 export function TodoDetailPage() {
   const { todoId } = useParams()
@@ -168,7 +168,7 @@ export function TodoDetailPage() {
       <header className="border-b border-line px-2 py-5 sm:px-4">
         <button
           aria-label="이전 화면으로 돌아가기"
-          className="mb-4 inline-flex items-center gap-1 rounded-sm px-1 py-1 text-sm font-medium text-muted hover:bg-accent-soft hover:text-ink active:translate-y-px"
+          className="mb-4 inline-flex items-center gap-1 rounded-sm px-1 py-1 text-sm font-medium text-muted hover:bg-button-hover hover:text-ink active:translate-y-px"
           onClick={handleBack}
           type="button"
         >
@@ -179,7 +179,7 @@ export function TodoDetailPage() {
         <div className="flex items-start gap-3">
           <button
             aria-label={`${todo.title} 아이콘 선택`}
-            className={`flex size-10 shrink-0 items-center justify-center rounded-md text-sm font-bold text-accent ${iconSlots[todo.id] ? 'border-0 bg-transparent' : 'border border-dashed border-line bg-paper hover:bg-accent-soft'}`}
+            className={`flex size-10 shrink-0 items-center justify-center rounded-md text-sm font-bold text-accent ${iconSlots[todo.id] ? 'border-0 bg-transparent' : 'todo-icon-placeholder border border-dashed border-line bg-paper hover:bg-button-hover'}`}
             onClick={() => setIsIconPickerOpen(true)}
             type="button"
           >
@@ -224,7 +224,7 @@ export function TodoDetailPage() {
             <div className="mt-2">
               {todo.repository ? (
                 <Link
-                  className="inline-flex max-w-full rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                  className="inline-flex max-w-full rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
                   to={`/repositories/${todo.id}`}
                 >
                   <span className="truncate">{todo.repository.name}</span>
@@ -232,7 +232,7 @@ export function TodoDetailPage() {
               ) : (
                 <button
                   aria-expanded={isRepositoryPickerOpen}
-                  className="rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                  className="rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
                   onClick={() => setIsRepositoryPickerOpen((current) => !current)}
                   type="button"
                 >
@@ -243,12 +243,11 @@ export function TodoDetailPage() {
           </div>
           <PlannerCheckbox
             checked={todo.isCompleted}
+            mark={todo.mark}
             id={`todo-detail-complete-${todo.id}`}
-            label={`${todo.title} ${todo.isCompleted ? '완료 취소' : '완료'}`}
+            label={`${todo.title} 표시 변경`}
             onChange={() => runTodoAction(() => toggleTodoCompleted(todo.id))}
-            isTodoToggle
             size="small"
-            todoId={todo.id}
           />
         </div>
 
@@ -270,11 +269,13 @@ export function TodoDetailPage() {
           aria-controls="todo-detail-checklist"
           aria-expanded={isChecklistExpanded}
           aria-label={`체크리스트 ${isChecklistExpanded ? '접기' : '펼치기'}`}
-          className="mt-4 flex size-8 items-center justify-center rounded-sm text-2xl leading-none text-ink hover:bg-accent-soft"
+          className="mt-4 flex size-8 items-center justify-center rounded-md bg-surface text-ink hover:bg-button-hover"
           onClick={() => setIsChecklistExpanded((current) => !current)}
           type="button"
         >
-          <span aria-hidden="true" className={`transition-transform duration-200 ${isChecklistExpanded ? 'rotate-180' : ''}`}>⌄</span>
+          <svg aria-hidden="true" className={`size-4 transition-transform duration-200 ${isChecklistExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" viewBox="0 0 18 18">
+            <path d="m3.5 6.5 5.5 5 5.5-5" />
+          </svg>
         </button>
       </header>
 
@@ -327,7 +328,7 @@ export function TodoDetailPage() {
                   </div>
                   <button
                     aria-label={`${item.title || `하위 항목 ${index + 1}`} 삭제`}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-ink"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-button-hover hover:text-ink"
                     onClick={() => updateDraft({ checklist: activeDraft.checklist.filter((entry) => entry.id !== item.id) })}
                     type="button"
                   >
@@ -341,13 +342,16 @@ export function TodoDetailPage() {
               )}
               <PlannerCheckbox
                 checked={item.completed}
+                mark={item.mark}
                 id={`check-item-${item.id}`}
-                label={`${item.title || `하위 항목 ${index + 1}`} 완료`}
+                label={`${item.title || `하위 항목 ${index + 1}`} 표시 변경`}
                 onChange={() => activeDraft
-                  ? updateDraftItem(item.id, { completed: !item.completed })
+                  ? (() => {
+                    const mark = nextCompletionMark(item.mark ?? (item.completed ? 'check' : 'none'))
+                    updateDraftItem(item.id, { mark, completed: mark === 'check' })
+                  })()
                   : runTodoAction(() => toggleChecklistItem(todo.id, item.id))}
                 size="small"
-                todoId={todo.id}
               />
             </li>
           ))}
@@ -368,7 +372,7 @@ export function TodoDetailPage() {
               type="text"
               value={newItemTitle}
             />
-            <button className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft" type="submit">추가</button>
+            <button className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover" type="submit">추가</button>
           </form>
         )}
         </section>
@@ -378,7 +382,7 @@ export function TodoDetailPage() {
         <div className="flex items-center gap-2">
           {activeDraft && (
             <button
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-accent-soft hover:text-ink"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-button-hover hover:text-ink"
               onClick={() => {
                 setDraft(null)
                 setNewItemTitle('')
@@ -390,7 +394,7 @@ export function TodoDetailPage() {
             </button>
           )}
           <button
-            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
             disabled={isSaving}
             onClick={() => { void handleEditButton() }}
             type="button"
@@ -403,7 +407,7 @@ export function TodoDetailPage() {
       {!activeDraft && (
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           <button
-            className="rounded-lg px-3 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-accent hover:bg-button-hover"
             disabled={isSaving}
             onClick={() => { void handleDelete() }}
             type="button"
@@ -412,13 +416,13 @@ export function TodoDetailPage() {
           </button>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <button
-              aria-pressed={todo.isCompleted}
-              className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${todo.isCompleted ? 'border border-line bg-surface text-ink hover:bg-accent-soft' : 'bg-ink text-on-solid hover:bg-accent'}`}
+              aria-pressed={(todo.mark ?? (todo.isCompleted ? 'check' : 'none')) !== 'none'}
+              className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${todo.isCompleted ? 'border border-line bg-surface text-ink hover:bg-button-hover' : 'bg-ink text-on-solid hover:bg-accent'}`}
               disabled={isSaving}
               onClick={() => runTodoAction(() => toggleTodoCompleted(todo.id))}
               type="button"
             >
-              {todo.isCompleted ? '완료 취소' : 'Todo 완료'}
+              {(todo.mark ?? (todo.isCompleted ? 'check' : 'none')) === 'check' ? 'X 표시' : todo.mark === 'cross' ? '표시 지우기' : 'Todo 완료'}
             </button>
           </div>
         </div>

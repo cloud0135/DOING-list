@@ -1,13 +1,14 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { getSupabaseClient } from '../../lib/supabase'
 import type { Json } from '../../lib/database.types'
-import type { NewTodoInput, Repository, Todo, TodoChanges } from './todoData'
+import type { CompletionMark, NewTodoInput, Repository, Todo, TodoChanges } from './todoData'
 
 const TODO_SELECT = `
   id,
   user_id,
   title,
   is_completed,
+  completion_mark,
   deadline,
   github_repository_id,
   github_repository_name,
@@ -21,6 +22,7 @@ const TODO_SELECT = `
     todo_id,
     title,
     is_completed,
+    completion_mark,
     position,
     created_at,
     updated_at
@@ -41,6 +43,7 @@ type TodoOperation =
 type ChecklistRow = {
   id: string
   is_completed: boolean
+  completion_mark: CompletionMark
   position: number
   title: string
 }
@@ -55,6 +58,7 @@ type TodoRow = {
   github_repository_url: string | null
   id: string
   is_completed: boolean
+  completion_mark: CompletionMark
   title: string
   todo_checklist_items: ChecklistRow[] | null
   updated_at: string
@@ -90,6 +94,7 @@ function checklistJson(checklist: TodoChanges['checklist']): Json {
   return checklist.map((item) => ({
     id: item.id,
     is_completed: item.completed,
+    completion_mark: item.mark ?? (item.completed ? 'check' : 'none'),
     title: item.title.trim(),
   }))
 }
@@ -98,6 +103,7 @@ function storedChecklistJson(todo: Todo): Json {
   return todo.checklist.map((item) => ({
     id: item.id,
     is_completed: item.completed,
+    completion_mark: item.mark ?? (item.completed ? 'check' : 'none'),
     title: item.title.trim(),
   }))
 }
@@ -152,6 +158,7 @@ function rowToTodo(row: TodoRow): Todo {
     id: row.id,
     title: row.title,
     isCompleted: row.is_completed,
+    mark: row.completion_mark,
     dueDate: row.deadline,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -161,6 +168,7 @@ function rowToTodo(row: TodoRow): Todo {
         id: item.id,
         title: item.title,
         completed: item.is_completed,
+        mark: item.completion_mark,
       })),
     repository,
   }
@@ -248,6 +256,18 @@ export async function importLocalTodo(todo: Todo): Promise<boolean> {
   })
 
   if (error) throw repositoryError('import', error)
+  if (data && todo.mark === 'cross') {
+    const { error: markError } = await getSupabaseClient().from('todos')
+      .update({ completion_mark: 'cross', is_completed: false }).eq('id', todo.id)
+    if (markError) throw repositoryError('import', markError)
+  }
+  if (data) {
+    for (const item of todo.checklist.filter((entry) => entry.mark === 'cross')) {
+      const { error: markError } = await getSupabaseClient().from('todo_checklist_items')
+        .update({ completion_mark: 'cross', is_completed: false }).eq('id', item.id).eq('todo_id', todo.id)
+      if (markError) throw repositoryError('import', markError)
+    }
+  }
   return data
 }
 
@@ -280,10 +300,10 @@ export async function deleteSupabaseTodo(todoId: string): Promise<void> {
   if (!data) throw notFoundError('delete')
 }
 
-export async function setSupabaseTodoCompleted(todoId: string, isCompleted: boolean): Promise<Todo> {
+export async function setSupabaseTodoCompleted(todoId: string, mark: CompletionMark): Promise<Todo> {
   const { data, error } = await getSupabaseClient()
     .from('todos')
-    .update({ is_completed: isCompleted })
+    .update({ is_completed: mark === 'check', completion_mark: mark })
     .eq('id', todoId)
     .select('id')
     .maybeSingle()
@@ -296,11 +316,11 @@ export async function setSupabaseTodoCompleted(todoId: string, isCompleted: bool
 export async function setSupabaseChecklistItemCompleted(
   todoId: string,
   itemId: string,
-  isCompleted: boolean,
+  mark: CompletionMark,
 ): Promise<Todo> {
   const { data, error } = await getSupabaseClient()
     .from('todo_checklist_items')
-    .update({ is_completed: isCompleted })
+    .update({ is_completed: mark === 'check', completion_mark: mark })
     .eq('id', itemId)
     .eq('todo_id', todoId)
     .select('id')

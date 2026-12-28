@@ -62,7 +62,7 @@ export function LoginPage() {
           {pendingAction === 'login' ? 'GitHub로 이동 중…' : 'GitHub로 로그인'}
         </button>
         <button
-          className="mt-3 w-full rounded-md border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-70"
+          className="mt-3 w-full rounded-md border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink hover:border-accent hover:bg-button-hover active:translate-y-px disabled:cursor-wait disabled:opacity-70"
           disabled={isLoading || pendingAction !== null}
           onClick={() => void startGitHubAuth('signup')}
           type="button"

@@ -12,6 +12,7 @@ import {
   updateSupabaseTodo,
 } from './supabaseTodoRepository'
 import { TodoContext } from './todoContext'
+import { nextCompletionMark } from './todoData'
 import type { NewTodoInput, Repository, Todo, TodoChanges } from './todoData'
 import { todoReducer } from './todoReducer'
 import {
@@ -295,7 +296,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
 
     if (userId) {
       try {
-        const updatedTodo = await setSupabaseTodoCompleted(todoId, !todo.isCompleted)
+        const updatedTodo = await setSupabaseTodoCompleted(todoId, nextCompletionMark(todo.mark ?? (todo.isCompleted ? 'check' : 'none')))
         setRemoteTodos((current) => replaceTodo(current, updatedTodo))
         setSyncError(null)
         return
@@ -314,7 +315,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
 
     if (userId) {
       try {
-        const updatedTodo = await setSupabaseChecklistItemCompleted(todoId, itemId, !checklistItem.completed)
+        const updatedTodo = await setSupabaseChecklistItemCompleted(todoId, itemId, nextCompletionMark(checklistItem.mark ?? (checklistItem.completed ? 'check' : 'none')))
         setRemoteTodos((current) => replaceTodo(current, updatedTodo))
         setSyncError(null)
         return

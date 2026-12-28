@@ -46,26 +46,28 @@
   --color-white: #ffffff;
   --color-surface: #ffffff;
   --color-paper: #ffffff;
-  --color-accent: #9f5c67;
+  --color-accent: #a6536c;
   --color-ink: #302628;
   --color-line: #d5dade;
   --color-muted: #796c6a;
-  --color-accent-soft: #f8e9ed;
+  --color-accent-soft: #fbe9f0;
+  --color-button-hover: #fff5d8;
   --color-surface-muted: #ffffff;
   --color-button-outline: #7f878f;
   --color-on-solid: #ffffff;
-  --color-gel-ink: #b65d69;
+  --color-gel-ink: #bd5772;
 }
 
 html[data-theme='dark'] {
   --color-canvas: #211a1b;
   --color-surface: #312628;
   --color-paper: #2b2224;
-  --color-accent: #e3a8b2;
+  --color-accent: #eaa1b5;
   --color-ink: #f7eeee;
   --color-line: #424a51;
   --color-muted: #c4b0ae;
-  --color-accent-soft: #49343a;
+  --color-accent-soft: #4c333e;
+  --color-button-hover: #51472c;
   --color-surface-muted: #362a2c;
   --color-button-outline: #a5afb7;
   --color-on-solid: #281c20;
@@ -74,6 +76,19 @@ html[data-theme='dark'] {
 
 html[data-theme='dark'] .todo-star-icon {
   filter: invert(1);
+}
+
+button:not(.todo-icon-placeholder),
+a[class~='border'],
+select {
+  border-color: transparent !important;
+}
+
+button:focus-visible,
+a[class~='border']:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .todo-icon-picker::backdrop {
@@ -103,6 +118,11 @@ body {
   min-height: 100vh;
   margin: 0;
   background: var(--color-canvas);
+}
+
+::selection {
+  background: #b7dcf7;
+  color: var(--color-ink);
 }
 
 button,

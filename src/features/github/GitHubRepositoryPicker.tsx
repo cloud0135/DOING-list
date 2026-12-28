@@ -163,7 +163,7 @@ export function GitHubRepositoryPicker({
               <p className="text-sm text-ink">{repositoryErrorMessage(error)}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
-                  className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                  className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
                   onClick={() => {
                     setReconnectError(null)
                     setReloadKey((current) => current + 1)
@@ -201,7 +201,7 @@ export function GitHubRepositoryPicker({
                       </span>
                     </div>
                     <button
-                      className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft disabled:cursor-default disabled:bg-surface-muted"
+                      className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover disabled:cursor-default disabled:bg-surface-muted"
                       disabled={isLinked || isUpdating}
                       onClick={() => onSelect(repository)}
                       type="button"

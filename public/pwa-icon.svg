@@ -22,9 +22,7 @@
     </mask>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#blush)"/>
-  <g mask="url(#symbol-shapes)">
-    <rect width="512" height="512" fill="#f5d575"/>
-    <!-- The diagonal falls in the empty space between the check and the star. -->
-    <path d="M0 0H465L0 465Z" fill="#8cc9ef"/>
-  </g>
+  <!-- A diagonal through the gap isolates the check and star for separate positioning. -->
+  <path d="M465 0H512V512H0V465Z" fill="#f5d575" mask="url(#symbol-shapes)"/>
+  <path d="M0 0H465L0 465Z" fill="#8cc9ef" mask="url(#symbol-shapes)" transform="translate(18 -4)"/>
 </svg>

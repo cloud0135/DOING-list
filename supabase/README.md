@@ -19,6 +19,7 @@ They are in this repository:
 1. [`20261103000000_create_todo_schema.sql`](./migrations/20261103000000_create_todo_schema.sql)
 2. [`20261103010000_add_todo_crud_functions.sql`](./migrations/20261103010000_add_todo_crud_functions.sql)
 3. [`20261103020000_import_local_todos.sql`](./migrations/20261103020000_import_local_todos.sql)
+4. [`20261229000000_add_completion_marks.sql`](./migrations/20261229000000_add_completion_marks.sql)
 
 If you do not see them in your editor, open the project folder `supabase/migrations` directly. They are plain `.sql` files and are not executed automatically by the web app.
 
@@ -29,10 +30,12 @@ For the first production setup, the simplest method is:
 1. Open the Supabase Dashboard and select the project used by DOING-list.
 2. In the left menu, open **SQL Editor** and choose **New query**.
 3. Open the first migration file above, copy its entire contents, paste it into the editor, and click **Run**.
-4. Repeat in filename order for the second and third files.
-5. Open **Table Editor** and confirm that `todos` and `todo_checklist_items` exist.
+4. Repeat in filename order for each remaining file.
+5. Open **Table Editor** and confirm that `todos` and `todo_checklist_items` both have a `completion_mark` column.
 
 Run each file once, in order. If a migration has already been applied, do not run it again blindly. Check the existing tables/functions first or use the Supabase CLI migration history.
+
+For a project that already has the first three migrations, run only the completion marks migration before using an app build that reads `completion_mark`.
 
 ## Configure the production URL
 

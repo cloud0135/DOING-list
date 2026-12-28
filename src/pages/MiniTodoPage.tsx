@@ -1,4 +1,5 @@
 import { Link, Navigate } from 'react-router-dom'
+import { PlannerCheckbox } from '../components/PlannerCheckbox'
 import { useTodos } from '../features/todos/todoContext'
 import { getProgress, isTodoComplete } from '../features/todos/todoData'
 import { markerToneForTodo, progressToneForTodo } from '../features/todos/markerTone'
@@ -16,27 +17,28 @@ export function MiniTodoPage() {
           <p className="text-[11px] font-semibold tracking-[0.14em] text-muted">DOING</p>
           <h1 className="mt-1 text-lg font-bold tracking-[-0.04em]">오늘 할 일</h1>
         </div>
-        <Link className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:bg-accent-soft" to="/">
+        <Link className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:bg-button-hover" to="/">
           전체 화면
         </Link>
       </header>
 
       <p className="mt-3 text-xs text-muted" role="status">진행 중 {activeTodos.length}개</p>
 
-      {activeTodos.length > 0 ? (
+      {todos.length > 0 ? (
         <ul className="mt-3 space-y-2">
-          {activeTodos.map((todo) => {
+          {todos.map((todo) => {
             const progress = getProgress(todo)
             const markerTone = markerToneForTodo(todo.id)
             return (
               <li className={`todo-pastel-hover ${markerTone} rounded-md border border-line bg-surface p-3`} key={todo.id}>
                 <div className="flex items-start gap-2.5">
-                  <input
-                    aria-label={`${todo.title} 완료`}
+                  <PlannerCheckbox
                     checked={todo.isCompleted}
-                    className="mt-1 size-4 accent-accent"
+                    mark={todo.mark}
+                    id={`mini-todo-${todo.id}`}
+                    label={`${todo.title} 표시 변경`}
                     onChange={() => { void toggleTodoCompleted(todo.id).catch(() => undefined) }}
-                    type="checkbox"
+                    size="tiny"
                   />
                   <div className="min-w-0 flex-1">
                     <Link className="block wrap-break-word text-sm font-semibold text-ink hover:text-accent" to={`/todos/${todo.id}`}>
@@ -49,12 +51,13 @@ export function MiniTodoPage() {
                       <ul className="mt-2 space-y-1.5 border-t border-line pt-2">
                         {todo.checklist.slice(0, 4).map((item) => (
                           <li className="flex min-w-0 items-start gap-2 text-xs" key={item.id}>
-                            <input
-                              aria-label={`${item.title} 완료`}
+                            <PlannerCheckbox
                               checked={item.completed}
-                              className="mt-0.5 size-3.5 shrink-0 accent-accent"
+                              mark={item.mark}
+                              id={`mini-check-${item.id}`}
+                              label={`${item.title} 표시 변경`}
                               onChange={() => { void toggleChecklistItem(todo.id, item.id).catch(() => undefined) }}
-                              type="checkbox"
+                              size="tiny"
                             />
                             <span className={`min-w-0 wrap-break-word ${item.completed ? `checklist-highlight ${markerTone} text-muted` : 'text-ink'}`}>{item.title}</span>
                           </li>

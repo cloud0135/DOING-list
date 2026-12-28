@@ -65,15 +65,19 @@ export function DailyMemo({ accountCreatedAt, ownerId, todayKey }: DailyMemoProp
       />
       <button
         aria-label="메모 기록 달력 열기"
-        className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-md border border-line bg-surface text-ink hover:border-accent hover:bg-accent-soft sm:right-4"
+        className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-xl bg-surface text-ink hover:bg-button-hover sm:right-4"
         onClick={openCalendar}
         ref={openButtonRef}
         title="메모 기록 보기"
         type="button"
       >
-        <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24">
-          <rect height="16" rx="2" width="17" x="3.5" y="5" />
-          <path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2M13 14h2M8 17.5h2" />
+        <svg aria-hidden="true" className="size-7" viewBox="0 0 32 32">
+          <rect x="4" y="6" width="24" height="23" rx="6" fill="#f8e9ad" />
+          <path d="M4 12a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v3H4Z" fill="#f2a1bd" />
+          <rect x="10" y="3" width="3" height="7" rx="1.5" fill="#d2ccf8" />
+          <rect x="19" y="3" width="3" height="7" rx="1.5" fill="#d2ccf8" />
+          <circle cx="11" cy="21" r="2" fill="#b7dcf7" />
+          <circle cx="20" cy="21" r="2" fill="#b7dcf7" />
         </svg>
       </button>
       <p aria-live="polite" className={`mt-1 text-xs ${saveStatus === 'error' ? 'text-ink' : 'text-muted'}`}>

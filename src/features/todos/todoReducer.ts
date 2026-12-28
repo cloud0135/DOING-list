@@ -1,3 +1,4 @@
+import { nextCompletionMark } from './todoData'
 import type { Repository, Todo, TodoChanges } from './todoData'
 
 export type TodoAction =
@@ -42,11 +43,10 @@ export function todoReducer(todos: Todo[], action: TodoAction): Todo[] {
     }
 
     case 'todo/completionToggled':
-      return updateTodoById(todos, action.todoId, (todo) => ({
-        ...todo,
-        isCompleted: !todo.isCompleted,
-        updatedAt: action.updatedAt,
-      }))
+      return updateTodoById(todos, action.todoId, (todo) => {
+        const mark = nextCompletionMark(todo.mark ?? (todo.isCompleted ? 'check' : 'none'))
+        return { ...todo, mark, isCompleted: mark === 'check', updatedAt: action.updatedAt }
+      })
 
     case 'checklist/itemToggled':
       return updateTodoById(todos, action.todoId, (todo) => {
@@ -56,7 +56,10 @@ export function todoReducer(todos: Todo[], action: TodoAction): Todo[] {
         return {
           ...todo,
           checklist: todo.checklist.map((item) => (
-            item.id === action.itemId ? { ...item, completed: !item.completed } : item
+            item.id === action.itemId ? (() => {
+              const mark = nextCompletionMark(item.mark ?? (item.completed ? 'check' : 'none'))
+              return { ...item, mark, completed: mark === 'check' }
+            })() : item
           )),
           updatedAt: action.updatedAt,
         }

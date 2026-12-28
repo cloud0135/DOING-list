@@ -62,7 +62,7 @@ export function RepositoryDetailPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <button
-                className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
                 disabled={isUpdating}
                 onClick={() => { if (todo.repository) startRepositoryAnalysis(todo.id, todo.repository) }}
                 type="button"
@@ -70,7 +70,7 @@ export function RepositoryDetailPage() {
                 AI 분석 시작
               </button>
               <button
-                className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-accent-soft"
+                className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:bg-button-hover"
                 disabled={isUpdating}
                 onClick={() => { void changeRepository(null) }}
                 type="button"

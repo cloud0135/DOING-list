@@ -77,7 +77,7 @@ export function AppShell({ children }: AppShellProps) {
 
           {isLoginPage ? (
             <Link
-              className="order-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
+              className="order-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-button-hover active:translate-y-px sm:order-3"
               to="/"
             >
               홈 화면
@@ -86,7 +86,7 @@ export function AppShell({ children }: AppShellProps) {
             <div className="order-2 flex items-center gap-2 sm:order-3">
               <span className="hidden max-w-32 truncate text-sm text-muted sm:inline" title={displayName}>{displayName}</span>
               <button
-                className="hidden rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:inline-flex"
+                className="hidden rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-button-hover active:translate-y-px sm:inline-flex"
                 onClick={openMiniMode}
                 title="작은 Todo 창 열기"
                 type="button"
@@ -94,7 +94,7 @@ export function AppShell({ children }: AppShellProps) {
                 미니 모드
               </button>
               <button
-                className="rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px disabled:cursor-wait disabled:opacity-60"
+                className="rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-button-hover active:translate-y-px disabled:cursor-wait disabled:opacity-60"
                 disabled={isSigningOut}
                 onClick={() => void handleSignOut()}
                 type="button"
@@ -106,7 +106,7 @@ export function AppShell({ children }: AppShellProps) {
             <span className="order-2 px-3 py-2 text-sm text-muted sm:order-3">로그인 확인 중…</span>
           ) : (
             <Link
-              className="order-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:order-3"
+              className="order-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-button-hover active:translate-y-px sm:order-3"
               to="/login"
             >
               GitHub 로그인

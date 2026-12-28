@@ -26,7 +26,7 @@ export function TodoIconPicker({ selectedSlot, onSelect, onClose }: TodoIconPick
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold" id="todo-icon-picker-heading">아이콘 정하기</h2>
-        <button aria-label="닫기" className="rounded-md px-2 text-2xl leading-none hover:bg-accent-soft" onClick={() => dialogRef.current?.close()} type="button">×</button>
+        <button aria-label="닫기" className="rounded-md px-2 text-2xl leading-none hover:bg-button-hover" onClick={() => dialogRef.current?.close()} type="button">×</button>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3" role="group" aria-label="아이콘 선택">
         {todoIconOptions.map((name, index) => {
@@ -35,7 +35,7 @@ export function TodoIconPicker({ selectedSlot, onSelect, onClose }: TodoIconPick
             <button
               aria-label={`${name} 아이콘`}
               aria-pressed={selectedSlot === slot}
-              className={`flex items-center justify-center rounded-lg border p-2 ${selectedSlot === slot ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-accent hover:bg-accent-soft'}`}
+              className={`flex items-center justify-center rounded-lg border p-2 ${selectedSlot === slot ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-accent hover:bg-button-hover'}`}
               key={slot}
               onClick={() => { onSelect(slot); dialogRef.current?.close() }}
               type="button"

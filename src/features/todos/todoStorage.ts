@@ -26,11 +26,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function isCompletionMark(value: unknown) {
+  return value === undefined || value === 'none' || value === 'check' || value === 'cross'
+}
+
 function isChecklistItem(value: unknown): value is ChecklistItem {
   return isRecord(value)
     && typeof value.id === 'string'
     && typeof value.title === 'string'
     && typeof value.completed === 'boolean'
+    && isCompletionMark(value.mark)
 }
 
 function isRepository(value: unknown): value is Repository {
@@ -49,6 +54,7 @@ function isTodo(value: unknown): value is Todo {
     && typeof value.id === 'string'
     && typeof value.title === 'string'
     && typeof value.isCompleted === 'boolean'
+    && isCompletionMark(value.mark)
     && (value.dueDate === null || typeof value.dueDate === 'string')
     && typeof value.createdAt === 'string'
     && typeof value.updatedAt === 'string'

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { TodoCategoryIcon } from './TodoCategoryIcon'
 
 type MemoCalendarDialogProps = {
   history: Map<string, string>
@@ -70,20 +71,23 @@ export function MemoCalendarDialog({ history, earliestMonth, onClose, todayKey }
   return (
     <dialog
       aria-labelledby="memo-calendar-title"
-      className="memo-calendar-dialog w-[min(34rem,calc(100vw-1.5rem))] max-h-[90dvh] overflow-y-auto rounded-xl border border-line bg-paper p-0 text-ink shadow-[0_24px_70px_rgb(39_44_49_/_0.2)]"
+      className="memo-calendar-dialog w-[min(34rem,calc(100vw-1.5rem))] max-h-[90dvh] overflow-y-auto rounded-[24px] border border-line bg-paper p-0 text-ink shadow-[0_24px_70px_rgb(39_44_49_/_0.16)]"
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}
       onClose={onClose}
       ref={dialogRef}
     >
       <div className={`p-4 sm:p-6 ${isMemoInView ? 'pb-[45dvh] sm:pb-[45dvh]' : ''}`}>
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold" id="memo-calendar-title">메모 기록</h2>
-            <p className="mt-1 text-xs text-muted">표시된 날짜를 누르면 저장한 메모를 볼 수 있어요.</p>
+          <div className="flex items-start gap-2">
+            <TodoCategoryIcon className="mt-0.5 size-6 shrink-0" slot={10} />
+            <div>
+              <h2 className="text-lg font-bold" id="memo-calendar-title">메모 기록</h2>
+              <p className="mt-1 text-xs text-muted">날짜를 누르면 그날의 메모를 볼 수 있어요.</p>
+            </div>
           </div>
           <button
             aria-label="메모 달력 닫기"
-            className="flex size-9 shrink-0 items-center justify-center rounded-md border border-line text-xl leading-none hover:bg-accent-soft"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-xl leading-none hover:bg-button-hover"
             onClick={() => dialogRef.current?.close()}
             type="button"
           >
@@ -91,20 +95,20 @@ export function MemoCalendarDialog({ history, earliestMonth, onClose, todayKey }
           </button>
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-2">
+        <div className="mt-6 flex items-center justify-between gap-2 rounded-2xl bg-accent-soft/40 px-2 py-2">
           <button
             aria-label="이전 달"
-            className="flex size-9 items-center justify-center rounded-md border border-line text-lg hover:bg-accent-soft disabled:cursor-default disabled:opacity-35"
+            className="flex size-8 items-center justify-center rounded-full bg-paper text-lg hover:shadow-sm disabled:cursor-default disabled:opacity-35"
             disabled={visibleMonth <= minimumMonth}
             onClick={() => changeMonth(-1)}
             type="button"
           >
             ‹
           </button>
-          <p aria-live="polite" className="font-semibold">{year}년 {month}월</p>
+          <p aria-live="polite" className="font-bold tracking-tight">{year}년 {month}월</p>
           <button
             aria-label="다음 달"
-            className="flex size-9 items-center justify-center rounded-md border border-line text-lg hover:bg-accent-soft disabled:cursor-default disabled:opacity-35"
+            className="flex size-8 items-center justify-center rounded-full bg-paper text-lg hover:shadow-sm disabled:cursor-default disabled:opacity-35"
             disabled={visibleMonth >= monthOf(todayKey)}
             onClick={() => changeMonth(1)}
             type="button"
@@ -113,7 +117,7 @@ export function MemoCalendarDialog({ history, earliestMonth, onClose, todayKey }
           </button>
         </div>
 
-        <div aria-label={`${year}년 ${month}월 메모 달력`} className="mt-4 grid grid-cols-7 gap-1 sm:gap-1.5">
+        <div aria-label={`${year}년 ${month}월 메모 달력`} className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2">
           {weekdayLabels.map((label) => (
             <span className="py-1 text-center text-xs font-medium text-muted" key={label}>{label}</span>
           ))}
@@ -127,19 +131,19 @@ export function MemoCalendarDialog({ history, earliestMonth, onClose, todayKey }
               <button
                 aria-label={`${year}년 ${month}월 ${day}일${isToday ? ', 오늘' : ''}${hasMemo ? ', 메모 있음' : ''}`}
                 aria-pressed={isSelected}
-                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-md border text-sm transition-colors sm:min-h-14 ${isSelected ? 'border-ink bg-accent-soft text-ink' : isToday ? 'border-accent text-ink' : 'border-line text-ink hover:bg-surface-muted'}`}
+                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl border text-sm transition-[background-color,box-shadow] sm:min-h-14 ${isSelected ? 'border-accent/35 bg-accent-soft text-ink shadow-sm' : isToday ? 'border-line bg-paper text-ink' : 'border-transparent bg-line/15 text-ink hover:bg-button-hover/55'}`}
                 key={dateKey}
                 onClick={() => selectDate(dateKey)}
                 type="button"
               >
                 <span className={isToday ? 'font-bold' : ''}>{day}</span>
-                <span aria-hidden="true" className={`size-1.5 rounded-full ${hasMemo ? 'bg-accent' : 'bg-transparent'}`} />
+                <span aria-hidden="true" className={`size-1.5 rounded-full ${hasMemo ? 'bg-[#f2a1bd]' : 'bg-transparent'}`} />
               </button>
             )
           })}
         </div>
 
-        <div aria-live="polite" className="mt-5 min-h-24 border-t border-line pt-4" ref={memoRef}>
+        <div aria-live="polite" className="mt-5 min-h-24 rounded-2xl bg-accent-soft/35 p-4" ref={memoRef}>
           {selectedDate ? (
             <>
               <h3 className="text-sm font-semibold">{Number(selectedDate.slice(5, 7))}월 {Number(selectedDate.slice(8, 10))}일 메모</h3>

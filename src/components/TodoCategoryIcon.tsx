@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-const pink = '#f2adc5'
+const pink = '#f2a1bd'
 const butter = '#f8e9ad'
 const mint = '#bae8ce'
 const sky = '#b7dcf7'
