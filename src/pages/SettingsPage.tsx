@@ -186,7 +186,7 @@ export function SettingsPage() {
         </div>
 
         <p className="mt-5 border-l-2 border-line pl-3 text-xs leading-5 text-muted">
-          시작일을 포함해 입력한 간격으로 마감일까지 알립니다. 알림은 이 기기의 브라우저에 저장되며, 앱을 열어 둔 동안 설정한 시간 이후에 확인합니다. 앱을 완전히 닫은 상태의 푸시 알림은 아직 지원하지 않습니다.
+          시작일을 포함해 입력한 간격으로 마감일까지 알립니다. Android 브라우저가 지원하면 알림을 확인할 때까지 알림창에 유지합니다. iOS는 시스템 정책에 따라 일반 알림으로 표시될 수 있으며, 앱을 완전히 닫은 상태의 서버 Push는 아직 지원하지 않습니다.
         </p>
       </section>
       <PwaInstallCard />

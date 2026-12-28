@@ -11,6 +11,8 @@ Todo에 GitHub 공개 저장소를 연결해 진행 중인 개발 작업을 관�
 - GitHub 공개 저장소를 조회해 Todo에 연결할 수 있습니다.
 - 연결한 공개 저장소의 Markdown을 분석해 체크리스트를 제안합니다.
 - 설치 가능한 PWA와 오프라인 앱 셸이 구성되어 있습니다.
+- PWA 설치 안내, 모바일 마감 알림, 알림 클릭 시 Todo 이동을 지원합니다.
+- PC에서는 미니 모드(`/mini`)를 작은 별도 창으로 열 수 있습니다.
 - 상단 설정에서 라이트·다크·시스템 테마와 디데이 알림 시작 시점(마감일 며칠 전), 반복 간격(며칠마다), 시·분을 직접 입력할 수 있습니다.
 
 ## 프로젝트 소개
@@ -91,10 +93,12 @@ Google 로그인을 추가할 수 있습니다. 다만 Google로 로그인한 �
 - GitHub REST API 및 GraphQL API
 - Node.js 분석 서버 및 Gemini API
 
-### 배포 예정
+### 배포 구성
 
 - Google Cloud Platform
 - Google Cloud Run
+- Cloud Run 한 서비스에서 `dist` 정적 파일과 Node API를 함께 제공합니다.
+- Gemini 키는 Cloud Run 런타임 Secret Manager로 주입합니다.
 
 ## 현재 폴더 구조
 
@@ -205,15 +209,22 @@ GEMINI_MODEL=gemini-3.6-flash
 1. `VITE_REPOSITORY_ANALYSIS_ENDPOINT`를 `/api/repositories/analyze`로 설정합니다.
 2. `.env`의 `GEMINI_API_KEY`에 Google AI Studio에서 발급한 키를 입력합니다.
 3. `npm run dev`와 `npm run dev:api`를 각각 실행합니다.
-4. Todo에서 공개 저장소를 연결하면 저장소 최상위의 Markdown을 최대 6개(본문 합계 최대 24KB) 읽고 Gemini에 한 번 분석을 요청합니다.
-5. 팀원별 파일 배정이 있으면 팀원을 선택합니다. 서버가 GitHub 파일명과 대조해 확인한 작업을 제안합니다.
-6. 팀원별 파일 배정이 없으면 문서의 목표, 사용자 흐름, 미완료 항목을 바탕으로 단계별 제안을 표시합니다. **체크리스트 추가**에서 **추가하기**를 선택하면 중복 제목을 제외하고 새 항목을 붙입니다. **덮어쓰기**를 선택하면 제안 목록으로 교체합니다.
+4. Todo에서 공개 저장소를 연결하면 저장소 최상위 Markdown을 최대 6개, 본문 합계 최대 24KB까지 읽습니다.
+5. 고정된 진행 보고서와 체크리스트 후보를 표시합니다.
+6. 체크리스트 후보를 선택한 뒤 **선택 항목 추가** 또는 **선택 항목으로 교체**를 선택합니다.
 
-이미 연결한 저장소는 저장소 상세의 **Markdown 분석**으로 시작할 수 있습니다.
+저장소 연결만으로 분석이 자동 시작되지는 않습니다. 저장소 상세에서 **AI 분석 시작**을 눌러 수동으로 시작합니다. 체크리스트 완료 여부는 사용자가 직접 판단합니다.
 
-Todo 상세에서 **레포 새로고침**을 누르면 서버가 체크리스트 항목의 ID와 제목, 공개 파일 경로, 최상위 Markdown을 Gemini에 보내 관련 파일을 찾습니다. 연결된 파일마다 앞 2,048바이트에 공백을 제외한 문자가 3개 이상 있으면 해당 항목을 자동 완료합니다. 실제 구현 여부는 직접 확인하세요.
+분석 서버는 기본적으로 `http://localhost:8787`에서 실행되며, Vite 개발 서버가 `/api` 요청을 이 주소로 전달합니다. 배포 시에는 `server/index.mjs`를 Cloud Run에 함께 배포하고 `GEMINI_API_KEY`를 Secret Manager로 주입합니다.
 
-분석 서버는 기본적으로 `http://localhost:8787`에서 실행되며, Vite 개발 서버가 `/api` 요청을 이 주소로 전달합니다. 배포할 때는 `server/index.mjs`를 Cloud Run 같은 서버 환경에 함께 배포하고 `GEMINI_API_KEY`를 Secret Manager 또는 서버 환경변수로 설정해야 합니다.
+## PWA 설치, 알림 및 PC 미니 모드
+
+- Android/데스크톱 브라우저: 설정의 **설치** 버튼 또는 브라우저 메뉴의 앱 설치를 사용합니다.
+- iOS: Safari의 공유 메뉴에서 **홈 화면에 추가**를 선택합니다.
+- 마감 알림을 클릭하면 알림에 연결된 Todo 상세 화면으로 이동합니다.
+- 상단의 **미니 모드**를 누르면 `/mini` 화면을 작은 팝업 창으로 엽니다.
+- 앱 설치 후 PWA 바로가기 메뉴에서도 **미니 Todo**를 실행할 수 있습니다.
+- 현재 알림은 앱이 열려 있는 동안 실행되는 로컬 알림입니다. 앱이 완전히 종료된 상태의 서버 Push는 별도 Web Push 서버와 VAPID 설정이 필요합니다.
 
 ## GitHub 로그인 설정
 
@@ -225,10 +236,75 @@ Todo 상세에서 **레포 새로고침**을 누르면 서버가 체크리스트
 
 ## 출시 전 확인 사항
 
-- [Supabase 설정](supabase/README.md)과 GitHub 로그인, 비회원 Todo 이전을 실제 계정으로 확인합니다.
-- 공개 저장소 연결, 기여도 조회, Gemini 제안 및 진행 상태 갱신을 실제 API로 확인합니다.
+- [Supabase 설정](supabase/README.md)의 마이그레이션과 GitHub Provider를 운영 프로젝트에 적용합니다.
+- 공개 저장소 연결, 기여도 조회, Gemini 보고서와 체크리스트 선택 적용을 실제 API로 확인합니다.
 - 모바일에서 PWA 설치와 오프라인 앱 실행을 점검합니다.
+- 알림 권한을 허용한 뒤 알림 클릭이 올바른 Todo로 이동하는지 확인합니다.
+- PC에서 미니 모드를 별도 작은 창으로 열고 체크리스트 변경이 저장되는지 확인합니다.
 - Cloud Run 배포 후 운영 URL에서 로그인과 분석 API 연결을 다시 확인합니다.
+
+## Google Cloud Run 배포
+
+### 1. 준비할 값
+
+로컬 `.env` 파일을 그대로 업로드하지 말고 값을 용도별로 나눠 설정합니다.
+
+| 값 | 사용 위치 |
+| --- | --- |
+| `VITE_SUPABASE_URL` | 프론트엔드 빌드 인자 |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | 프론트엔드 빌드 인자 |
+| `VITE_REPOSITORY_ANALYSIS_ENDPOINT` | `/api/repositories/analyze` 빌드 인자 |
+| `GEMINI_MODEL` | Cloud Run 런타임 환경변수 |
+| `GEMINI_API_KEY` | Secret Manager → Cloud Run Secret |
+
+`VITE_` 값은 브라우저 번들에 포함되는 공개 설정이고, `GEMINI_API_KEY`는 서버 비밀값입니다.
+
+### 2. API 활성화 및 Artifact Registry 생성
+
+```bash
+gcloud config set project PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+gcloud artifacts repositories create doing-list --repository-format=docker --location=asia-northeast3
+```
+
+이미 저장소가 있으면 생성 명령은 건너뜁니다.
+
+### 3. 이미지 빌드
+
+현재 [Dockerfile](Dockerfile)은 Vite `VITE_*` 값을 빌드 시점에 받아야 합니다. Cloud Build에서 Docker build argument를 전달해 이미지를 만들고 Artifact Registry에 올립니다.
+
+```bash
+gcloud builds submit --config cloudbuild.yaml \
+  --substitutions=_IMAGE=asia-northeast3-docker.pkg.dev/PROJECT_ID/doing-list/doing-list:latest,_VITE_SUPABASE_URL=SUPABASE_URL,_VITE_SUPABASE_PUBLISHABLE_KEY=SUPABASE_PUBLISHABLE_KEY,_VITE_REPOSITORY_ANALYSIS_ENDPOINT=/api/repositories/analyze
+```
+
+저장소 루트의 [cloudbuild.yaml](cloudbuild.yaml)이 Dockerfile의 세 `ARG`(`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_REPOSITORY_ANALYSIS_ENDPOINT`)에 값을 전달합니다. 명령의 `PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`만 실제 값으로 바꿉니다.
+
+### 4. Gemini Secret 등록
+
+Google Cloud Console에서 **Security → Secret Manager**로 이동해 `gemini-api-key` Secret을 생성하고 Gemini 키를 새 버전으로 저장합니다. Cloud Run 서비스 계정에는 `Secret Manager Secret Accessor` 권한이 필요합니다.
+
+### 5. Cloud Run 배포
+
+```bash
+gcloud run deploy doing-list \
+  --image asia-northeast3-docker.pkg.dev/PROJECT_ID/doing-list/doing-list:latest \
+  --region asia-northeast3 \
+  --port 8080 \
+  --allow-unauthenticated \
+  --set-env-vars GEMINI_MODEL=gemini-3.6-flash \
+  --set-secrets GEMINI_API_KEY=gemini-api-key:1 \
+  --min 0 --max 3 --memory 512Mi --cpu 1 --timeout 300
+```
+
+배포가 끝나면 Cloud Run이 발급한 URL을 Supabase의 **Authentication → URL Configuration**에 등록합니다. Site URL에는 운영 루트 URL을, Redirect URLs에는 다음 주소를 추가합니다.
+
+```text
+https://SERVICE-URL.run.app
+https://SERVICE-URL.run.app/login
+```
+
+마지막으로 운영 URL의 `/healthz`, `/mini`, `/login`과 AI 분석을 순서대로 확인합니다.
 
 ## 저장소
 

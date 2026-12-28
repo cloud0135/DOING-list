@@ -1,10 +1,12 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useTodos } from '../features/todos/todoContext'
 import { getProgress, isTodoComplete } from '../features/todos/todoData'
 import { markerToneForTodo } from '../features/todos/markerTone'
 
 export function MiniTodoPage() {
   const { todos, toggleChecklistItem, toggleTodoCompleted } = useTodos()
+  if (window.matchMedia('(max-width: 639px)').matches) return <Navigate replace to="/" />
+
   const activeTodos = todos.filter((todo) => !isTodoComplete(todo))
 
   return (

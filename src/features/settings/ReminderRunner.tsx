@@ -13,6 +13,8 @@ async function showReminder(title: string, body: string, todoId: string) {
     body,
     data: { url: `/todos/${todoId}` },
     icon: '/pwa-192x192.png',
+    requireInteraction: true,
+    renotify: true,
     tag: `doing-deadlines-${localDateKey()}`,
   }
   const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined

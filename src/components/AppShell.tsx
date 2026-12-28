@@ -39,7 +39,7 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   function openMiniMode() {
-    const miniWindow = window.open('/mini', 'doing-list-mini', 'popup=yes,width=380,height=720,resizable=yes')
+    const miniWindow = window.open('/mini', 'doing-list-mini', 'popup=yes,width=380,height=620,resizable=yes')
     if (!miniWindow) window.location.assign('/mini')
   }
 
@@ -78,7 +78,7 @@ export function AppShell({ children }: AppShellProps) {
             <div className="order-2 flex items-center gap-2 sm:order-3">
               <span className="hidden max-w-32 truncate text-sm text-muted sm:inline" title={displayName}>{displayName}</span>
               <button
-                className="rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px"
+                className="hidden rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:bg-accent-soft active:translate-y-px sm:inline-flex"
                 onClick={openMiniMode}
                 title="작은 Todo 창 열기"
                 type="button"
